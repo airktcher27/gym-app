@@ -3,10 +3,24 @@
 App web para entrenar con tu rutina, anotar cada serie en vivo y ver tu progreso, tu cuerpo y tu constancia.
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que *Finanzas* y *Semestre*.
 
-**Versión 0.1.0 · Fase 1: entrenamiento completo**
+**Versión 0.2.0 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+
+**Novedades de la 0.2.0**
+- **Eliges qué entrenar cada día:** ya no hay un orden fijo. Los cuatro días aparecen como opciones iguales; el que hace más tiempo no haces
+  lleva la etiqueta *Hace más tiempo*, solo como pista. También hay un entrenamiento **Libre** con ejercicios de cualquier día.
+- **Comida:** calorías y proteína del día contra tus metas, por desayuno, almuerzo, cena y meriendas.
+  - **Alimentos guardados** por 100 g o por unidad (tajada, huevo, porción…), para anotarlos en gramos con la báscula. Vienen huevo, pan integral,
+    atún, yogur griego, arroz, pasta, pollo, carne y aguacate; los que no te di yo son valores típicos: ajústalos con la etiqueta en *Mis alimentos*.
+  - **Comidas guardadas:** guarda un desayuno o almuerzo con varios alimentos y repítelo con un toque. También puedes copiar lo del día anterior.
+  - **Últimos 7 días:** promedio de calorías y proteína, días dentro de la meta y la tendencia de tu peso.
+
+**Actualizar desde la 0.1.0:** reemplaza los archivos del repo `gym-app` por los de esta carpeta. Tus entrenamientos y medidas se conservan.
+Actualiza los dos dispositivos.
+
+**Fase 1: entrenamiento**
 - **Rutina:** Pecho, Espalda, Pierna y Brazo ya cargados (sin banco ni barra), con tus últimos pesos del Excel como punto de partida.
   Se edita desde *Entrenar → Editar rutina*: ejercicios, orden, series, rango de reps, descanso, tipo de carga, superseries y notas de técnica.
-- **Registro en vivo:** *Hoy toca* te sugiere el día que sigue. En cada ejercicio ves la vez pasada y anotas peso, reps y RIR por serie.
+- **Registro en vivo:** en cada ejercicio ves la vez pasada y anotas peso, reps y RIR por serie.
   Si dejas las reps vacías y tocas ✓, se usan las de la vez pasada (solo si el peso no cambió; si subiste, se usa el mínimo del rango).
 - **Aviso de progresión (doble progresión):** si llegaste al tope del rango en todas las series, te dice a qué peso subir
   (el siguiente que puedes armar con tus discos). Si quedaste por debajo del mínimo, te avisa.
@@ -16,6 +30,7 @@ Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado d
 - **Progreso:** gráfica por ejercicio (1RM estimado, peso, reps o volumen), récords personales e historial.
 - **Cuerpo:** peso y medidas (cintura, cadera, pecho, brazo, muslo, pantorrilla, cuello) con gráfica y promedio de 7 días.
 - **Calendario:** días entrenados, veces por semana contra tu meta, racha y qué día de la rutina te saltas más.
+- **Comida:** ver arriba.
 - Tema claro u oscuro y 7 paletas.
 
 ## Publicarla (una sola vez)
@@ -51,6 +66,8 @@ Con eso, la calculadora y el aviso de "sube a…" solo te proponen pesos que de 
 - **Récords:** se comparan contra todo lo anterior, incluido el punto de partida del Excel. La primera vez que haces un ejercicio no cuenta como récord.
 - **Constancia:** semanas de lunes a domingo. La racha cuenta semanas seguidas en las que llegaste a tu meta (4 por defecto, se cambia en Ajustes).
   La semana en curso no rompe la racha hasta que termina.
+- **Comida:** kcal y proteína = valores del alimento × gramos / 100 (o × unidades). Lo anotado guarda sus valores de ese momento:
+  si después corriges un alimento, los días pasados no cambian (al editar una cantidad sí se recalcula).
 - **Promedio 7 días del peso:** promedio de las mediciones de los últimos 7 días; muestra la tendencia sin el ruido del día a día.
 
 ## El temporizador con la pantalla apagada
@@ -68,11 +85,11 @@ js/app.js               ← arranque, pestañas, sincronización y ajustes
 js/nucleo.js            ← estado y utilidades compartidas
 js/calculos.js          ← discos, progresión, 1RM, récords y constancia (probados por separado)
 js/rutina-inicial.js    ← la rutina de 4 días y los últimos pesos del Excel
+js/alimentos-iniciales.js ← los alimentos con los que arranca Comida
 js/registros.js         ← cómo se parte Gym en registros para sincronizar
-js/vistas/              ← entrenar.js, rutina.js, progreso.js, cuerpo.js, calendario.js
+js/vistas/              ← entrenar.js, rutina.js, progreso.js, cuerpo.js, comida.js, calendario.js
 js/componentes/         ← temporizador.js, discos.js, grafica.js
 js/comun/               ← MÓDULO COMÚN (idéntico en Finanzas y Semestre). Ver js/comun/LEEME.md
 sw.js, manifest.webmanifest, img/   ← funcionamiento sin internet e instalación
 ```
 
-**Fase 2 (siguiente):** comida — calorías y proteína contra una meta, alimentos frecuentes guardados y resumen semanal.

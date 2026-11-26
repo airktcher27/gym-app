@@ -4,7 +4,7 @@ import {
   duracion, reloj, buscarDia, buscarEjercicio, buscarSesion, sesionEnCurso, sesionesOrdenadas, antesDeCambio,
   preferencia, guardarPreferencia, CARGAS,
 } from "../nucleo.js";
-import { ultimaVez, sugerencia, proximoDia, resumenSesion, recordsNuevos, seriesHechas } from "../calculos.js";
+import { ultimaVez, sugerencia, resumenSesion, recordsNuevos, seriesHechas } from "../calculos.js";
 import { iniciarDescanso, detener, prepararAudio } from "../componentes/temporizador.js";
 import { abrirDiscos, opcionesDiscos } from "../componentes/discos.js";
 import { abrirRutina } from "./rutina.js";
@@ -80,17 +80,21 @@ function cerrarSesion() {
   window.scrollTo(0, 0);
 }
 
+const DIA_LIBRE = { id: null, nombre: "Libre", color: "var(--texto-3)", ejercicios: [] };
+
 function empezar(diaId) {
   prepararAudio();
-  const dia = buscarDia(diaId);
+  const dia = diaId === "libre" ? DIA_LIBRE : buscarDia(diaId);
   if (!dia) return;
   const enCurso = sesionEnCurso();
   if (enCurso) {
     const nombre = buscarDia(enCurso.diaId)?.nombre || enCurso.nombreDia || "otro día";
-    if (!confirm(`Tienes un entrenamiento de ${nombre} sin terminar. ¿Terminarlo y empezar ${dia.nombre}?`)) return;
+    if (!confirm(`Tienes un entrenamiento de ${nombre} sin terminar. ¿Terminarlo y empezar ${diaId === "libre" ? "uno libre" : dia.nombre}?`)) return;
     terminarSilencioso(enCurso);
   }
-  abrirSesion(crearSesion(dia).id);
+  const s = crearSesion(dia);
+  abrirSesion(s.id);
+  if (diaId === "libre") abrirAgregar(s);
 }
 
 function terminarSilencioso(s) {
@@ -137,35 +141,28 @@ function pintarInicio() {
   const d = estado.datos;
   const ordenadas = sesionesOrdenadas();
   const enCurso = sesionEnCurso();
-  const sigue = proximoDia(d.dias, d.sesiones);
   const ultimaDe = (diaId) => ordenadas.find((s) => s.diaId === diaId && s.ejercicios.some((e) => seriesHechas(e).length));
   const totalSeries = (dia) => dia.ejercicios.reduce((a, e) => a + (e.opcional ? 0 : e.series || 0), 0);
+
+  // Solo una pista, no un orden: el día que hace más tiempo no haces (o que nunca has hecho).
+  const conUltima = d.dias.map((dia) => ({ dia, u: ultimaDe(dia.id) }));
+  const algunaVez = conUltima.some((x) => x.u);
+  const masTiempo = algunaVez && d.dias.length > 1
+    ? conUltima.reduce((a, b) => ((b.u?.fecha || "") < (a.u?.fecha || "") ? b : a)).dia.id
+    : null;
 
   const avisoCurso = enCurso
     ? `<div class="aviso"><p><b>Tienes un entrenamiento de ${escapar(buscarDia(enCurso.diaId)?.nombre || enCurso.nombreDia)} sin terminar</b> (empezó ${fechaRelativa(enCurso.fecha)} a las ${new Date(enCurso.inicio).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" })}).</p>
         <button class="boton primario" data-acc="abrir" data-id="${enCurso.id}">Continuar</button></div>`
     : "";
 
-  const hoy = sigue && !enCurso
-    ? (() => {
-        const u = ultimaDe(sigue.id);
-        return `<div class="hoy-toca" style="--color:${sigue.color}">
-          <span class="etiqueta">Hoy toca</span>
-          <h2>${escapar(sigue.nombre)}</h2>
-          <p>${sigue.ejercicios.length} ejercicios · ${totalSeries(sigue)} series · ${u ? `última vez ${fechaRelativa(u.fecha)}` : "aún no lo has hecho"}</p>
-          <button class="boton primario grande" data-acc="empezar" data-dia="${sigue.id}">Empezar ${escapar(sigue.nombre)}</button>
-        </div>`;
-      })()
-    : "";
-
-  const tarjetas = d.dias.map((dia) => {
-    const u = ultimaDe(dia.id);
-    return `<button class="tarjeta-dia" data-acc="empezar" data-dia="${dia.id}" style="--color:${dia.color}">
-      <span class="tarjeta-dia-nombre">${escapar(dia.nombre)}</span>
+  const tarjetas = conUltima.map(({ dia, u }) => `
+    <button class="tarjeta-dia" data-acc="empezar" data-dia="${dia.id}" style="--color:${dia.color}">
+      <span class="tarjeta-dia-nombre">${escapar(dia.nombre)}${dia.id === masTiempo ? `<span class="etiqueta-ej">Hace más tiempo</span>` : ""}</span>
       <span class="tarjeta-dia-meta">${dia.ejercicios.length} ejercicios · ${totalSeries(dia)} series</span>
       <span class="tarjeta-dia-ultima">${u ? `Última: ${fechaRelativa(u.fecha)}` : "Nunca"}</span>
-    </button>`;
-  }).join("");
+      <span class="tarjeta-dia-ir">Empezar ›</span>
+    </button>`).join("");
 
   const recientes = ordenadas.filter((s) => s.fin).slice(0, 6).map((s) => {
     const dia = buscarDia(s.diaId);
@@ -183,9 +180,14 @@ function pintarInicio() {
     <div class="cabeza"><h1>Entrenar</h1><div class="espaciador"></div>
       <button class="boton" data-acc="discos">Discos</button>
       <button class="boton" data-acc="rutina">Editar rutina</button></div>
-    ${hoy}
-    <h2 class="titulo-seccion">Tu rutina</h2>
-    <div class="dias">${tarjetas || `<p class="vacio">No tienes días en la rutina. <button class="boton" data-acc="rutina">Crear uno</button></p>`}</div>
+    <h2 class="titulo-seccion primero">¿Qué entrenas hoy?</h2>
+    <div class="dias">${tarjetas}
+      <button class="tarjeta-dia libre" data-acc="empezar" data-dia="libre">
+        <span class="tarjeta-dia-nombre">Libre</span>
+        <span class="tarjeta-dia-meta">Eliges los ejercicios de cualquier día</span>
+        <span class="tarjeta-dia-ir">Empezar ›</span>
+      </button>
+    </div>
     ${recientes ? `<h2 class="titulo-seccion">Recientes</h2><div class="lista-sesiones">${recientes}</div>` : ""}`;
 }
 

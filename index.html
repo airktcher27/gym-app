@@ -30,6 +30,7 @@
       <a href="#entrenar" data-vista="entrenar">Entrenar</a>
       <a href="#progreso" data-vista="progreso">Progreso</a>
       <a href="#cuerpo" data-vista="cuerpo">Cuerpo</a>
+      <a href="#comida" data-vista="comida">Comida</a>
       <a href="#calendario" data-vista="calendario">Calendario</a>
     </nav>
     <div class="espaciador"></div>
@@ -44,6 +45,7 @@
     <section id="vista-entrenar" class="vista oculto"></section>
     <section id="vista-progreso" class="vista oculto"></section>
     <section id="vista-cuerpo" class="vista oculto"></section>
+    <section id="vista-comida" class="vista oculto"></section>
     <section id="vista-calendario" class="vista oculto"></section>
   </main>
 
@@ -65,6 +67,7 @@
     <a href="#entrenar" data-vista="entrenar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7.5v9M17.5 7.5v9M4 9.5v5M20 9.5v5M6.5 12h11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg><span>Entrenar</span></a>
     <a href="#progreso" data-vista="progreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6h5v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Progreso</span></a>
     <a href="#cuerpo" data-vista="cuerpo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.4 11.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12.5a3 3 0 0 1 6 0M12 12.5l1.4-1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Cuerpo</span></a>
+    <a href="#comida" data-vista="comida"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="13" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 3.5v6M5.5 3.5v6M3.5 9.5h2M4.5 9.5V20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Comida</span></a>
     <a href="#calendario" data-vista="calendario"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7"/></svg><span>Calendario</span></a>
   </nav>
 
@@ -192,6 +195,99 @@
       </div>
       <div class="dialogo-pie">
         <button type="button" class="boton peligro izquierda" id="boton-borrar-medicion">Borrar</button>
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario" value="ok">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Comida: agregar o editar lo que comiste -->
+  <dialog id="dialogo-comida">
+    <form method="dialog" id="form-comida">
+      <div class="dialogo-cuerpo">
+        <h2 id="titulo-comida">Agregar</h2>
+        <div class="segmentado ancho" id="comida-pestanas">
+          <button type="button" data-pestana="alimentos">Alimentos</button>
+          <button type="button" data-pestana="plantillas">Comidas guardadas</button>
+        </div>
+        <div id="comida-buscar">
+          <input type="search" id="buscar-alimento" class="buscador" placeholder="Buscar alimento" autocomplete="off">
+          <div id="lista-alimentos" class="lista-elegir"></div>
+          <button type="button" class="boton" data-c="nuevo-alimento">+ Alimento nuevo</button>
+        </div>
+        <div id="comida-plantillas" class="oculto"></div>
+        <div id="comida-cantidad" class="oculto">
+          <div class="elegido"><b id="elegido-nombre"></b><span id="elegido-info"></span><button type="button" class="boton fantasma" data-c="cambiar-alimento">Cambiar</button></div>
+          <label class="campo"><span id="etiqueta-cantidad">Cantidad</span><input type="text" id="cantidad-comida" inputmode="decimal" autocomplete="off"></label>
+          <div class="chips" id="chips-cantidad"></div>
+          <p class="vista-previa" id="previa-comida"></p>
+        </div>
+        <p class="error-form" id="error-comida"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton peligro izquierda oculto" id="boton-borrar-comida">Quitar</button>
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario" value="ok" id="boton-ok-comida">Agregar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Alimento -->
+  <dialog id="dialogo-alimento">
+    <form method="dialog" id="form-alimento">
+      <div class="dialogo-cuerpo">
+        <h2 id="titulo-alimento">Alimento nuevo</h2>
+        <label class="campo"><span>Nombre</span><input type="text" name="nombre" required maxlength="60" autocomplete="off"></label>
+        <div class="campo"><span>Los valores son</span>
+          <div class="segmentado ancho" id="modo-alimento">
+            <button type="button" data-modo="gramos">Por 100 g</button>
+            <button type="button" data-modo="unidad">Por unidad</button>
+          </div>
+        </div>
+        <label class="campo" id="campo-unidad"><span>¿Cómo se llama la unidad?</span><input type="text" name="unidad" maxlength="20" placeholder="tajada, huevo, lata, porción…" autocomplete="off"></label>
+        <div class="fila-campos">
+          <label class="campo"><span id="etiqueta-kcal">Calorías por 100 g</span><input type="text" name="kcal" inputmode="decimal" required autocomplete="off"></label>
+          <label class="campo"><span id="etiqueta-proteina">Proteína (g) por 100 g</span><input type="text" name="proteina" inputmode="decimal" required autocomplete="off"></label>
+        </div>
+        <label class="campo"><span id="etiqueta-porcion">Lo que sueles comer (g)</span><input type="text" name="porcion" inputmode="decimal" autocomplete="off">
+          <div class="ayuda">Aparece de primera al anotarlo.</div></label>
+        <label class="campo"><span>Nota (opcional)</span><input type="text" name="nota" maxlength="140" autocomplete="off"></label>
+        <p class="ayuda-chica">Saca los valores de la tabla nutricional del empaque. Si pesas el alimento cocido (arroz, pasta, pollo), usa valores de cocido.</p>
+        <p class="error-form" id="error-alimento"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton peligro izquierda" id="boton-borrar-alimento">Borrar</button>
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario" value="ok">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Mis alimentos -->
+  <dialog id="dialogo-alimentos">
+    <div class="dialogo-cuerpo">
+      <h2>Mis alimentos</h2>
+      <div id="lista-mis-alimentos" class="lista-elegir"></div>
+    </div>
+    <div class="dialogo-pie">
+      <button type="button" class="boton izquierda" data-c="nuevo-alimento">+ Alimento nuevo</button>
+      <button type="button" class="boton primario" data-cerrar>Listo</button>
+    </div>
+  </dialog>
+
+  <!-- Metas de comida -->
+  <dialog id="dialogo-metas">
+    <form method="dialog" id="form-metas">
+      <div class="dialogo-cuerpo">
+        <h2>Metas diarias</h2>
+        <div class="fila-campos">
+          <label class="campo"><span>Calorías (kcal)</span><input type="text" name="kcal" inputmode="numeric" autocomplete="off"></label>
+          <label class="campo"><span>Proteína (g)</span><input type="text" name="proteina" inputmode="numeric" autocomplete="off"></label>
+        </div>
+        <p class="ayuda-chica" id="ayuda-metas"></p>
+        <p class="error-form" id="error-metas"></p>
+      </div>
+      <div class="dialogo-pie">
         <button type="button" class="boton" data-cerrar>Cancelar</button>
         <button type="submit" class="boton primario" value="ok">Guardar</button>
       </div>

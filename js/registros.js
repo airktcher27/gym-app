@@ -1,5 +1,5 @@
 // Cómo se parte el documento de Gym en registros para el módulo común (y cómo se rearma).
-// Cada día de la rutina, ejercicio, entrenamiento y medición es un registro aparte: si editas
+// Cada día de la rutina, ejercicio, entrenamiento, medición, alimento y comida anotada es un registro aparte: si editas
 // cosas distintas en el PC y en el celular, se conservan las dos.
 
 const sin = (obj, ...claves) => {
@@ -17,6 +17,9 @@ export function aRegistros(d) {
   });
   (d.sesiones || []).forEach((s) => r.push({ ...sin(s, "id"), col: "sesiones", id: s.id }));
   (d.cuerpo || []).forEach((m) => r.push({ ...sin(m, "id"), col: "cuerpo", id: m.id }));
+  (d.alimentos || []).forEach((a) => r.push({ ...sin(a, "id"), col: "alimentos", id: a.id }));
+  (d.plantillas || []).forEach((p) => r.push({ ...sin(p, "id"), col: "plantillas", id: p.id }));
+  (d.comidas || []).forEach((c) => r.push({ ...sin(c, "id"), col: "comidas", id: c.id }));
   return r;
 }
 
@@ -36,5 +39,8 @@ export function desdeRegistros(registros) {
     dias,
     sesiones: de("sesiones").map((s) => limpiar(s)),
     cuerpo: de("cuerpo").map((m) => limpiar(m)),
+    alimentos: de("alimentos").map((a) => limpiar(a)).sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+    plantillas: de("plantillas").map((p) => limpiar(p)).sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+    comidas: de("comidas").map((c) => limpiar(c)),
   };
 }

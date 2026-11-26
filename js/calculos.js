@@ -309,3 +309,55 @@ export function cambio(puntos) {
   const orden = [...puntos].sort((a, b) => a.fecha.localeCompare(b.fecha));
   return { desde: orden[0], hasta: orden[orden.length - 1], diferencia: redondear(orden[orden.length - 1].valor - orden[0].valor) };
 }
+
+// ---------- comida ----------
+// Un alimento se describe por 100 g (modo "gramos") o por unidad (modo "unidad": una tajada, un huevo, una lata…).
+export function nutrientes(alimento, cantidad) {
+  if (!alimento || !(cantidad > 0)) return { kcal: 0, proteina: 0 };
+  const factor = alimento.modo === "unidad" ? cantidad : cantidad / 100;
+  return { kcal: Math.round((alimento.kcal || 0) * factor), proteina: redondear((alimento.proteina || 0) * factor) };
+}
+
+const MOMENTOS_ORDEN = ["desayuno", "almuerzo", "cena", "merienda"];
+
+export function totalesDia(comidas, fecha) {
+  const del = comidas.filter((c) => c.fecha === fecha);
+  const porMomento = Object.fromEntries(MOMENTOS_ORDEN.map((m) => [m, { kcal: 0, proteina: 0, items: [] }]));
+  let kcal = 0, proteina = 0;
+  for (const c of del) {
+    const m = porMomento[c.momento] || porMomento.merienda;
+    m.items.push(c);
+    m.kcal += c.kcal || 0;
+    m.proteina = redondear(m.proteina + (c.proteina || 0));
+    kcal += c.kcal || 0;
+    proteina += c.proteina || 0;
+  }
+  return { kcal, proteina: redondear(proteina), porMomento, registros: del.length };
+}
+
+// Los últimos 7 días (incluido hoy). Los promedios solo cuentan los días con algo anotado.
+export function resumenSemanaComida(comidas, { hoy, metaKcal = null, metaProteina = null }) {
+  const dias = [];
+  for (let i = 6; i >= 0; i--) {
+    const fecha = sumarDias(hoy, -i);
+    const t = totalesDia(comidas, fecha);
+    dias.push({ fecha, kcal: t.kcal, proteina: t.proteina, anotado: t.registros > 0 });
+  }
+  const con = dias.filter((d) => d.anotado);
+  const prom = (k) => (con.length ? redondear(con.reduce((a, d) => a + d[k], 0) / con.length) : null);
+  return {
+    dias,
+    diasAnotados: con.length,
+    promedioKcal: prom("kcal") === null ? null : Math.round(prom("kcal")),
+    promedioProteina: prom("proteina"),
+    diasMetaProteina: metaProteina ? con.filter((d) => d.proteina >= metaProteina).length : null,
+    diasDentroKcal: metaKcal ? con.filter((d) => d.kcal <= metaKcal).length : null,
+  };
+}
+
+// Alimentos más usados primero (para que el buscador muestre arriba lo de siempre).
+export function alimentosFrecuentes(alimentos, comidas, { desde = null } = {}) {
+  const usos = new Map();
+  for (const c of comidas) if (!desde || c.fecha >= desde) usos.set(c.alimentoId, (usos.get(c.alimentoId) || 0) + 1);
+  return [...alimentos].sort((a, b) => (usos.get(b.id) || 0) - (usos.get(a.id) || 0) || a.nombre.localeCompare(b.nombre, "es"));
+}

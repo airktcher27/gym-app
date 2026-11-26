@@ -1,11 +1,11 @@
 // Permite abrir la app sin internet. Siempre intenta traer la versión nueva primero.
-const CACHE = "gym-v0.1.0";
+const CACHE = "gym-v0.2.0";
 const ARCHIVOS = [
   "./", "index.html", "css/estilos.css",
-  "js/app.js", "js/nucleo.js", "js/calculos.js", "js/registros.js", "js/rutina-inicial.js",
+  "js/app.js", "js/nucleo.js", "js/calculos.js", "js/registros.js", "js/rutina-inicial.js", "js/alimentos-iniciales.js",
   "js/comun/sync.js", "js/comun/crypto.js", "js/comun/github.js", "js/comun/merge.js",
   "js/comun/store.js", "js/comun/errors.js", "js/comun/documento.js",
-  "js/vistas/entrenar.js", "js/vistas/rutina.js", "js/vistas/progreso.js", "js/vistas/cuerpo.js", "js/vistas/calendario.js",
+  "js/vistas/entrenar.js", "js/vistas/rutina.js", "js/vistas/progreso.js", "js/vistas/cuerpo.js", "js/vistas/calendario.js", "js/vistas/comida.js",
   "js/componentes/temporizador.js", "js/componentes/grafica.js", "js/componentes/discos.js",
   "manifest.webmanifest", "img/icono.svg", "img/icono-192.png",
 ];

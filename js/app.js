@@ -2,6 +2,7 @@
 import { crearDocumento, ESTADOS } from "./comun/documento.js";
 import { aRegistros, desdeRegistros } from "./registros.js";
 import { rutinaInicial, ejercicioVacio } from "./rutina-inicial.js";
+import { alimentosIniciales } from "./alimentos-iniciales.js";
 import {
   VERSION, ESQUEMA, estado, ganchos, $, escapar, clonar, toast, nuevoId, numero, decimal,
   antesDeCambio, tomarAnterior, olvidarAnterior, preferencia, guardarPreferencia,
@@ -11,6 +12,7 @@ import { iniciarRutina } from "./vistas/rutina.js";
 import { pintarProgreso, iniciarProgreso } from "./vistas/progreso.js";
 import { pintarCuerpo, iniciarCuerpo } from "./vistas/cuerpo.js";
 import { pintarCalendario, iniciarCalendario } from "./vistas/calendario.js";
+import { pintarComida, iniciarComida } from "./vistas/comida.js";
 import { iniciarTemporizador } from "./componentes/temporizador.js";
 import { iniciarDiscos, abrirDiscos } from "./componentes/discos.js";
 import { abrirRutina } from "./vistas/rutina.js";
@@ -30,6 +32,8 @@ const AJUSTES = () => ({
   tema: "auto",
   paleta: "esmeralda",
   metaSemanal: 4,
+  metaKcal: null,
+  metaProteina: null,
   sonido: true,
   vibrar: true,
   barra: 2,
@@ -42,7 +46,7 @@ const AJUSTES = () => ({
 });
 
 function datosIniciales() {
-  return { esquema: ESQUEMA, ajustes: AJUSTES(), dias: rutinaInicial(), sesiones: [], cuerpo: [] };
+  return { esquema: ESQUEMA, ajustes: AJUSTES(), dias: rutinaInicial(), sesiones: [], cuerpo: [], alimentos: alimentosIniciales(), plantillas: [], comidas: [] };
 }
 
 // Completa lo que falte (respaldos viejos, campos nuevos, etc.).
@@ -61,6 +65,10 @@ function normalizar(d) {
     for (const e of s.ejercicios) e.series ||= [];
   }
   if (!Array.isArray(d.cuerpo)) d.cuerpo = [];
+  // Quien venga de la 0.1.0 recibe los alimentos iniciales (con ids fijos: no se duplican entre dispositivos).
+  if (!Array.isArray(d.alimentos)) d.alimentos = alimentosIniciales();
+  if (!Array.isArray(d.plantillas)) d.plantillas = [];
+  if (!Array.isArray(d.comidas)) d.comidas = [];
   d.esquema = ESQUEMA;
   return d;
 }
@@ -102,7 +110,7 @@ function aplicarApariencia() {
 matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => estado.datos && aplicarApariencia());
 
 // ---------- pestañas ----------
-const VISTAS = ["entrenar", "progreso", "cuerpo", "calendario"];
+const VISTAS = ["entrenar", "progreso", "cuerpo", "comida", "calendario"];
 let vista = VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : preferencia("vista", "entrenar");
 
 function cambiarVista(nueva) {
@@ -124,6 +132,7 @@ function pintar() {
   if (vista === "entrenar") pintarEntrenar();
   else if (vista === "progreso") pintarProgreso();
   else if (vista === "cuerpo") pintarCuerpo();
+  else if (vista === "comida") pintarComida();
   else pintarCalendario();
 }
 
@@ -486,6 +495,7 @@ iniciarRutina();
 iniciarProgreso();
 iniciarCuerpo();
 iniciarCalendario();
+iniciarComida();
 history.replaceState(null, "", `#${vista}`);
 pintar();
 listo = true;

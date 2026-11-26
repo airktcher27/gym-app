@@ -525,3 +525,80 @@ dialog > form { display: flex; flex-direction: column; min-height: 0; }
   .fila-historial-series { flex-basis: 100%; order: 3; }
   .fila-historial-1rm { margin-left: auto; }
 }
+
+/* =====================================================================
+   0.2 · días libres y Comida
+   ===================================================================== */
+.titulo-seccion.primero { margin-top: 4px; }
+.tarjeta-dia-nombre { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tarjeta-dia-ir { margin-top: 6px; font-size: 13px; font-weight: 650; color: var(--color, var(--acento)); }
+.tarjeta-dia.libre { border-top: 4px dashed var(--borde); --color: var(--texto-2); }
+.enlace { border: 0; background: none; padding: 0; color: var(--acento); cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; }
+
+.nav-dia { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.nav-dia-texto { min-width: 150px; text-align: center; font-size: 15.5px; }
+.medidores { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.medidor { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 12px 14px; }
+.medidor-cabeza { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.medidor-cabeza span:first-child { font-size: 12.5px; color: var(--texto-2); width: 100%; }
+.medidor-cabeza b { font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.de-meta { color: var(--texto-3); font-size: 13.5px; }
+.medidor-pista { height: 8px; border-radius: 99px; background: var(--superficie-2); overflow: hidden; margin: 8px 0 6px; }
+.medidor-pista span { display: block; height: 100%; border-radius: 99px; background: var(--acento); transition: width 0.3s; }
+.medidor.cumplido .medidor-pista span { background: var(--bien); }
+.medidor.excedido .medidor-pista span { background: var(--cuidado); }
+.medidor-pie { font-size: 12.5px; color: var(--texto-3); }
+.medidor.cumplido .medidor-pie { color: var(--bien); font-weight: 600; }
+
+.momento { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 10px 12px; margin-bottom: 10px; }
+.momento-cabeza { display: flex; align-items: center; gap: 8px; }
+.momento-cabeza h3 { margin: 0; font-size: 15.5px; }
+.momento-total { font-size: 12.5px; color: var(--texto-3); font-variant-numeric: tabular-nums; }
+.momento-cabeza .boton { padding: 5px 10px; font-size: 13.5px; }
+.item-comida { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--borde); margin-top: 8px; padding-top: 6px; }
+.item-comida-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; border: 0; background: transparent; padding: 2px 0; cursor: pointer; }
+.item-nombre { font-weight: 550; }
+.item-cantidad { font-size: 12.5px; color: var(--texto-3); }
+.item-valores { display: flex; flex-direction: column; align-items: flex-end; font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.item-valores small { color: var(--texto-3); font-size: 12px; }
+.guardar-plantilla { display: block; margin-top: 8px; }
+
+.buscador { width: 100%; border: 1px solid var(--borde); background: var(--fondo); border-radius: var(--radio-chico); padding: 9px 11px; margin: 12px 0 8px; }
+.buscador:focus { outline: 2px solid var(--acento-suave); border-color: var(--acento); }
+.lista-elegir { display: flex; flex-direction: column; gap: 5px; max-height: 46vh; overflow-y: auto; margin-bottom: 10px; }
+#comida-plantillas { margin-top: 12px; }
+.fila-elegir {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; text-align: left; cursor: pointer;
+  border: 1px solid var(--borde); background: var(--fondo); border-radius: var(--radio-chico); padding: 8px 11px;
+}
+.fila-elegir:hover { border-color: var(--acento); }
+.fila-elegir span { font-size: 12.5px; color: var(--texto-3); }
+.fila-plantilla { display: flex; align-items: center; gap: 4px; margin-bottom: 5px; }
+.elegido { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; background: var(--superficie-2); border-radius: 10px; padding: 9px 11px; margin: 0 0 12px; }
+.elegido b { font-size: 16px; }
+.elegido span { font-size: 12.5px; color: var(--texto-3); }
+.elegido .boton { margin-left: auto; padding: 3px 8px; }
+#comida-cantidad .chips { margin: -4px 0 10px; }
+.vista-previa { font-size: 15px; margin: 4px 0 0; min-height: 1.4em; }
+
+.barras-comida { grid-template-columns: repeat(7, 1fr); height: 150px; }
+.barras-comida .barra-dia { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; padding: 0 0 30px; border: 0; background: transparent; cursor: pointer; color: inherit; }
+.barras-comida .barra-relleno { width: 100%; max-width: 34px; border-radius: 6px 6px 2px 2px; background: var(--acento); min-height: 2px; }
+.barras-comida .excedido .barra-relleno { background: var(--cuidado); }
+.barras-comida .vacio-dia .barra-relleno { background: var(--superficie-2); }
+.barras-comida .actual .barra-relleno { outline: 2px solid var(--texto-3); outline-offset: 2px; }
+.barras-comida .barra-etiqueta { position: absolute; bottom: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.25; font-size: 11px; color: var(--texto-3); }
+.barras-comida .barra-etiqueta i { font-style: normal; font-variant-numeric: tabular-nums; }
+.barras-comida .barra-etiqueta i.prot-ok { color: var(--bien); font-weight: 700; }
+
+@media (max-width: 760px) {
+  .barra-inferior { grid-template-columns: repeat(5, 1fr); }
+  .barra-inferior a { font-size: 10.5px; }
+  .medidores { gap: 8px; }
+  .medidor { padding: 10px 12px; }
+  .medidor-cabeza b { font-size: 19px; }
+  .buscador { font-size: 16px; }
+  .cabeza h1 { flex-basis: 100%; }
+  .cabeza .espaciador { display: none; }
+  .medidor-cabeza b { font-size: 18px; }
+}
