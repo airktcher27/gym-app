@@ -1,5 +1,5 @@
 // Permite abrir la app sin internet. Siempre intenta traer la versión nueva primero.
-const CACHE = "gym-v0.2.0";
+const CACHE = "gym-v0.2.1";
 const ARCHIVOS = [
   "./", "index.html", "css/estilos.css",
   "js/app.js", "js/nucleo.js", "js/calculos.js", "js/registros.js", "js/rutina-inicial.js", "js/alimentos-iniciales.js",
@@ -23,8 +23,9 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return; // GitHub API: nunca se cachea
+  // "no-cache": siempre pregunta al servidor si hay versión nueva (GitHub Pages guarda copias 10 minutos).
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request.url, { cache: "no-cache" })
       .then((r) => {
         const copia = r.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copia));

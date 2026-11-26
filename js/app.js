@@ -2,7 +2,7 @@
 import { crearDocumento, ESTADOS } from "./comun/documento.js";
 import { aRegistros, desdeRegistros } from "./registros.js";
 import { rutinaInicial, ejercicioVacio } from "./rutina-inicial.js";
-import { alimentosIniciales } from "./alimentos-iniciales.js";
+import { sembrarComida } from "./alimentos-iniciales.js";
 import {
   VERSION, ESQUEMA, estado, ganchos, $, escapar, clonar, toast, nuevoId, numero, decimal,
   antesDeCambio, tomarAnterior, olvidarAnterior, preferencia, guardarPreferencia,
@@ -46,7 +46,9 @@ const AJUSTES = () => ({
 });
 
 function datosIniciales() {
-  return { esquema: ESQUEMA, ajustes: AJUSTES(), dias: rutinaInicial(), sesiones: [], cuerpo: [], alimentos: alimentosIniciales(), plantillas: [], comidas: [] };
+  const d = { esquema: ESQUEMA, ajustes: AJUSTES(), dias: rutinaInicial(), sesiones: [], cuerpo: [], alimentos: [], plantillas: [], comidas: [] };
+  sembrarComida(d); // alimentos, comidas guardadas y metas de la dieta
+  return d;
 }
 
 // Completa lo que falte (respaldos viejos, campos nuevos, etc.).
@@ -65,15 +67,17 @@ function normalizar(d) {
     for (const e of s.ejercicios) e.series ||= [];
   }
   if (!Array.isArray(d.cuerpo)) d.cuerpo = [];
-  // Quien venga de la 0.1.0 recibe los alimentos iniciales (con ids fijos: no se duplican entre dispositivos).
-  if (!Array.isArray(d.alimentos)) d.alimentos = alimentosIniciales();
+  if (!Array.isArray(d.alimentos)) d.alimentos = [];
   if (!Array.isArray(d.plantillas)) d.plantillas = [];
   if (!Array.isArray(d.comidas)) d.comidas = [];
+  // Datos de una versión anterior: reciben los alimentos y metas de la dieta (ids fijos, no se duplican).
+  if (sembrarComida(d)) faltaGuardar = true;
   d.esquema = ESQUEMA;
   return d;
 }
 
 let listo = false;
+let faltaGuardar = false; // normalizar() completó datos viejos: hay que guardarlos
 const sync = await crearDocumento({
   app: "gym",
   version: VERSION,
@@ -85,6 +89,7 @@ const sync = await crearDocumento({
     if (!listo) return;
     if (datosCambiaron) {
       estado.datos = normalizar(clonar(sync.datos));
+      if (faltaGuardar) { faltaGuardar = false; guardar(); }
       aplicarApariencia();
       // No repintar mientras escribes en una serie: se perdería lo que llevas.
       if (!document.activeElement?.matches?.("input, textarea, select")) pintar();
@@ -500,6 +505,7 @@ history.replaceState(null, "", `#${vista}`);
 pintar();
 listo = true;
 pintarEstadoSync(sync.estado, sync.mensaje);
+if (faltaGuardar) { faltaGuardar = false; guardar(); }
 sync.iniciar();
 
 // Al cambiar de día con la app abierta, se repinta ("hoy", "ayer", la semana).

@@ -3,14 +3,21 @@
 App web para entrenar con tu rutina, anotar cada serie en vivo y ver tu progreso, tu cuerpo y tu constancia.
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que *Finanzas* y *Semestre*.
 
-**Versión 0.2.0 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+**Versión 0.2.1 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+
+**Novedades de la 0.2.1**
+- **Arreglo:** en la 0.2.0 los alimentos solo se creaban en una instalación nueva; quien ya tenía datos no los recibía. Ahora llegan solos al abrir la app.
+- **Tu dieta cargada:** metas de **2.050 kcal y 150 g de proteína**, 15 alimentos (huevo, pan integral, arroz, pasta, papa, pollo y carne
+  cocidos o crudos, atún, aguacate, yogur griego con 99 kcal y 6,4 g por 100 g, avena, maní y banano) y 6 comidas guardadas:
+  desayuno, almuerzo o cena con pollo, carne o atún, y las dos meriendas. Si ya tenías metas puestas, se respetan.
+- La app pregunta siempre al servidor si hay una versión nueva, así una actualización llega apenas recargas.
 
 **Novedades de la 0.2.0**
 - **Eliges qué entrenar cada día:** ya no hay un orden fijo. Los cuatro días aparecen como opciones iguales; el que hace más tiempo no haces
   lleva la etiqueta *Hace más tiempo*, solo como pista. También hay un entrenamiento **Libre** con ejercicios de cualquier día.
 - **Comida:** calorías y proteína del día contra tus metas, por desayuno, almuerzo, cena y meriendas.
-  - **Alimentos guardados** por 100 g o por unidad (tajada, huevo, porción…), para anotarlos en gramos con la báscula. Vienen huevo, pan integral,
-    atún, yogur griego, arroz, pasta, pollo, carne y aguacate; los que no te di yo son valores típicos: ajústalos con la etiqueta en *Mis alimentos*.
+  - **Alimentos guardados** por 100 g o por unidad (tajada, huevo, porción…), para anotarlos en gramos con la báscula. Los que no tienen
+    valores tuyos son valores típicos: ajústalos con la etiqueta en *Mis alimentos*.
   - **Comidas guardadas:** guarda un desayuno o almuerzo con varios alimentos y repítelo con un toque. También puedes copiar lo del día anterior.
   - **Últimos 7 días:** promedio de calorías y proteína, días dentro de la meta y la tendencia de tu peso.
 
