@@ -162,8 +162,21 @@ function abrirEditar(id) {
   $("#dialogo-comida").showModal();
 }
 
+// Al editar algo ya anotado: si el alimento cambió de forma (por unidad → por gramos) o ya no existe,
+// se usan los valores que quedaron guardados ese día.
+function alimentoDelDialogo() {
+  const a = dialogo?.alimentoId ? buscarAlimento(dialogo.alimentoId) : null;
+  const c = dialogo?.editando ? d().comidas.find((x) => x.id === dialogo.editando) : null;
+  if (!c || (a && a.modo === c.modo)) return a;
+  const base = c.modo === "unidad" ? 1 : 100;
+  return {
+    id: c.alimentoId, nombre: c.nombre, modo: c.modo, unidad: c.unidad, porcion: c.cantidad, desdeRegistro: true,
+    kcal: (c.kcal / c.cantidad) * base, proteina: (c.proteina / c.cantidad) * base,
+  };
+}
+
 function pintarDialogo(cantidadInicial = null) {
-  const elegido = dialogo.alimentoId ? buscarAlimento(dialogo.alimentoId) : null;
+  const elegido = alimentoDelDialogo();
   const enCantidad = !!elegido || !!dialogo.editando;
   $("#comida-pestanas").classList.toggle("oculto", enCantidad || !!dialogo.editando);
   for (const b of $("#comida-pestanas").children) b.setAttribute("aria-pressed", String(b.dataset.pestana === dialogo.pestana));
@@ -177,10 +190,9 @@ function pintarDialogo(cantidadInicial = null) {
     else pintarPlantillas();
     return;
   }
-  const c = dialogo.editando ? d().comidas.find((x) => x.id === dialogo.editando) : null;
-  const a = elegido || { nombre: c.nombre, modo: c.modo, unidad: c.unidad, kcal: 0, proteina: 0 };
+  const a = elegido;
   $("#elegido-nombre").textContent = a.nombre;
-  $("#elegido-info").textContent = elegido ? porTxt(a) : "(el alimento ya no existe)";
+  $("#elegido-info").textContent = a.desdeRegistro ? "(con los valores guardados ese día)" : porTxt(a);
   $('[data-c="cambiar-alimento"]').classList.toggle("oculto", !!dialogo.editando);
   $("#etiqueta-cantidad").textContent = a.modo === "unidad" ? `Cantidad (${plural(a.unidad || "unidad")})` : "Cantidad (g)";
   const inp = $("#cantidad-comida");
@@ -193,7 +205,7 @@ function pintarDialogo(cantidadInicial = null) {
 }
 
 function actualizarPrevia() {
-  const a = dialogo?.alimentoId ? buscarAlimento(dialogo.alimentoId) : null;
+  const a = alimentoDelDialogo();
   const n = numero($("#cantidad-comida").value);
   if (!a || !(n > 0)) { $("#previa-comida").textContent = ""; return; }
   const v = nutrientes(a, n);
@@ -395,10 +407,7 @@ export function iniciarComida() {
     if (!(n > 0) || n > 5000) { e.preventDefault(); $("#error-comida").textContent = "Escribe una cantidad válida."; return; }
     if (dialogo.editando) {
       const c = d().comidas.find((x) => x.id === dialogo.editando);
-      const a = buscarAlimento(c.alimentoId);
-      // Si el alimento sigue existiendo, recalcula con sus valores actuales; si no, escala lo que había.
-      const v = a ? nutrientes(a, n) : { kcal: Math.round((c.kcal / c.cantidad) * n), proteina: Math.round((c.proteina / c.cantidad) * n * 100) / 100 };
-      Object.assign(c, { cantidad: n, ...v });
+      Object.assign(c, { cantidad: n, ...nutrientes(alimentoDelDialogo(), n) });
     } else {
       const a = buscarAlimento(dialogo.alimentoId);
       if (!a) { e.preventDefault(); return; }

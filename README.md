@@ -3,7 +3,12 @@
 App web para entrenar con tu rutina, anotar cada serie en vivo y ver tu progreso, tu cuerpo y tu constancia.
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que *Finanzas* y *Semestre*.
 
-**Versión 0.2.1 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+**Versión 0.2.2 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+
+**Novedades de la 0.2.2**
+- **Todo por gramos:** todos los alimentos van por 100 g, para pesar toda la comida. El huevo se pesa crudo y sin cáscara,
+  el banano sin cáscara, y el atún escurrido (valor típico: pon el de tu etiqueta). Las comidas guardadas de la dieta quedan en gramos.
+- Lo que ya habías anotado por unidad se conserva con sus valores de ese día, y se puede seguir editando.
 
 **Novedades de la 0.2.1**
 - **Arreglo:** en la 0.2.0 los alimentos solo se creaban en una instalación nueva; quien ya tenía datos no los recibía. Ahora llegan solos al abrir la app.
