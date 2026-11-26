@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="es" data-tema="oscuro" data-paleta="esmeralda">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gym</title>
+  <meta name="theme-color" content="#1e1e1e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icono-192.png">
+  <script>
+    // Aplica el tema antes de pintar para que no parpadee.
+    try {
+      const a = JSON.parse(localStorage.getItem("gym:apariencia") || "{}");
+      const tema = a.tema === "claro" || a.tema === "oscuro" ? a.tema
+        : (matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro");
+      document.documentElement.dataset.tema = tema;
+      if (a.paleta) document.documentElement.dataset.paleta = a.paleta;
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <span class="marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 7.5v9M17.5 7.5v9M4 9.5v5M20 9.5v5M6.5 12h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></span>
+      <span class="marca-texto">Gym</span>
+    </div>
+    <nav class="pestanas" aria-label="Secciones">
+      <a href="#entrenar" data-vista="entrenar">Entrenar</a>
+      <a href="#progreso" data-vista="progreso">Progreso</a>
+      <a href="#cuerpo" data-vista="cuerpo">Cuerpo</a>
+      <a href="#calendario" data-vista="calendario">Calendario</a>
+    </nav>
+    <div class="espaciador"></div>
+    <button id="boton-sync" class="boton fantasma estado-sync" data-estado="sin-configurar" title="Sincronización">
+      <span class="punto"></span><span class="texto">Sin conectar</span>
+    </button>
+    <button id="boton-ajustes" class="boton boton-icono" title="Ajustes" aria-label="Ajustes">⚙︎</button>
+  </header>
+
+  <main>
+    <div id="avisos"></div>
+    <section id="vista-entrenar" class="vista oculto"></section>
+    <section id="vista-progreso" class="vista oculto"></section>
+    <section id="vista-cuerpo" class="vista oculto"></section>
+    <section id="vista-calendario" class="vista oculto"></section>
+  </main>
+
+  <!-- Temporizador de descanso -->
+  <div id="temporizador" class="temporizador oculto" role="timer" aria-live="off">
+    <div class="temp-barra"><span id="temp-progreso"></span></div>
+    <div class="temp-fila">
+      <div class="temp-texto"><span class="temp-etiqueta">Descanso</span><b id="temp-tiempo">1:30</b></div>
+      <span id="temp-siguiente" class="temp-siguiente"></span>
+      <div class="temp-botones">
+        <button type="button" class="boton" data-temp="-15">−15</button>
+        <button type="button" class="boton" data-temp="+15">+15</button>
+        <button type="button" class="boton primario" data-temp="saltar">Saltar</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="barra-inferior" aria-label="Secciones">
+    <a href="#entrenar" data-vista="entrenar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7.5v9M17.5 7.5v9M4 9.5v5M20 9.5v5M6.5 12h11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg><span>Entrenar</span></a>
+    <a href="#progreso" data-vista="progreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6h5v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Progreso</span></a>
+    <a href="#cuerpo" data-vista="cuerpo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.4 11.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12.5a3 3 0 0 1 6 0M12 12.5l1.4-1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Cuerpo</span></a>
+    <a href="#calendario" data-vista="calendario"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7"/></svg><span>Calendario</span></a>
+  </nav>
+
+  <!-- Resumen al terminar -->
+  <dialog id="dialogo-resumen">
+    <div class="dialogo-cuerpo" id="resumen-cuerpo"></div>
+    <div class="dialogo-pie"><button type="button" class="boton primario" data-cerrar>Listo</button></div>
+  </dialog>
+
+  <!-- Calculadora de discos -->
+  <dialog id="dialogo-discos">
+    <div class="dialogo-cuerpo">
+      <h2>Calculadora de discos</h2>
+      <div class="fila-campos">
+        <label class="campo"><span>Peso por mancuerna (kg)</span><input type="text" id="discos-objetivo" inputmode="decimal" autocomplete="off"></label>
+        <div class="campo"><span>Cargas</span>
+          <div class="segmentado ancho" id="discos-carga">
+            <button type="button" data-carga="dos">Dos</button>
+            <button type="button" data-carga="una">Una</button>
+          </div>
+        </div>
+      </div>
+      <div id="discos-resultado"></div>
+      <h3 class="subtitulo">Pesos que puedes armar</h3>
+      <div class="chips" id="discos-posibles"></div>
+      <p class="ayuda-chica" id="discos-info"></p>
+    </div>
+    <div class="dialogo-pie">
+      <button type="button" class="boton" data-cerrar>Cerrar</button>
+      <button type="button" class="boton primario oculto" id="discos-usar">Usar este peso</button>
+    </div>
+  </dialog>
+
+  <!-- Rutina -->
+  <dialog id="dialogo-rutina" class="dialogo-ancho">
+    <div class="dialogo-cuerpo">
+      <h2>Rutina</h2>
+      <div class="pildoras" id="rutina-dias"></div>
+      <div id="rutina-dia"></div>
+    </div>
+    <div class="dialogo-pie">
+      <button type="button" class="boton izquierda" id="boton-nuevo-dia">+ Día</button>
+      <button type="button" class="boton primario" data-cerrar>Listo</button>
+    </div>
+  </dialog>
+
+  <!-- Ejercicio -->
+  <dialog id="dialogo-ejercicio">
+    <form method="dialog" id="form-ejercicio">
+      <div class="dialogo-cuerpo">
+        <h2 id="titulo-ejercicio">Ejercicio</h2>
+        <label class="campo"><span>Nombre</span><input type="text" name="nombre" required maxlength="80" autocomplete="off"></label>
+        <div class="fila-campos tres">
+          <label class="campo"><span>Series</span><input type="number" name="series" min="1" max="10" required inputmode="numeric"></label>
+          <label class="campo"><span>Reps mín.</span><input type="number" name="repMin" min="1" max="100" inputmode="numeric"></label>
+          <label class="campo"><span>Reps máx.</span><input type="number" name="repMax" min="1" max="100" inputmode="numeric"></label>
+        </div>
+        <div class="fila-campos">
+          <label class="campo"><span>Descanso</span>
+            <select name="descanso">
+              <option value="30">0:30</option><option value="45">0:45</option><option value="60">1:00</option>
+              <option value="75">1:15</option><option value="90">1:30</option><option value="120">2:00</option>
+              <option value="150">2:30</option><option value="180">3:00</option><option value="240">4:00</option>
+            </select></label>
+          <label class="campo"><span>Carga</span>
+            <select name="carga">
+              <option value="dos">Dos mancuernas</option>
+              <option value="una">Una mancuerna</option>
+              <option value="corporal">Peso corporal</option>
+            </select></label>
+        </div>
+        <label class="campo"><span>Peso inicial por mancuerna (opcional)</span><input type="text" name="pesoInicial" inputmode="decimal" autocomplete="off">
+          <div class="ayuda">Solo se usa la primera vez, si no hay nada anotado.</div></label>
+        <label class="casilla"><input type="checkbox" name="alFallo"> Series al fallo (sin rango de reps)</label>
+        <label class="casilla"><input type="checkbox" name="superserie"> En superserie con el siguiente ejercicio</label>
+        <label class="casilla"><input type="checkbox" name="porLado"> Las reps son por lado (pierna o brazo)</label>
+        <label class="casilla"><input type="checkbox" name="opcional"> Opcional</label>
+        <label class="campo"><span>Nota (técnica, cómo hacerlo en casa…)</span><textarea name="nota" rows="2" maxlength="400"></textarea></label>
+        <p class="error-form" id="error-ejercicio"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton peligro izquierda" id="boton-borrar-ejercicio">Borrar</button>
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario" value="ok">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Día de la rutina -->
+  <dialog id="dialogo-dia">
+    <form method="dialog" id="form-dia">
+      <div class="dialogo-cuerpo">
+        <h2 id="titulo-dia">Día</h2>
+        <label class="campo"><span>Nombre</span><input type="text" name="nombre" required maxlength="40" autocomplete="off"></label>
+        <div class="campo"><span>Color</span><div class="colores" id="colores-dia"></div></div>
+        <p class="error-form" id="error-dia"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton peligro izquierda" id="boton-borrar-dia">Borrar día</button>
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario" value="ok">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Agregar ejercicio a la sesión -->
+  <dialog id="dialogo-agregar">
+    <div class="dialogo-cuerpo">
+      <h2>Agregar ejercicio</h2>
+      <p class="info-sync">Elige uno de tu rutina para hacerlo hoy.</p>
+      <div id="agregar-lista" class="agregar-lista"></div>
+    </div>
+    <div class="dialogo-pie"><button type="button" class="boton" data-cerrar>Cerrar</button></div>
+  </dialog>
+
+  <!-- Medición -->
+  <dialog id="dialogo-medicion">
+    <form method="dialog" id="form-medicion">
+      <div class="dialogo-cuerpo">
+        <h2 id="titulo-medicion">Nueva medición</h2>
+        <label class="campo"><span>Fecha</span><input type="date" name="fecha" required></label>
+        <div class="fila-campos" id="campos-medicion"></div>
+        <p class="ayuda-chica">Llena solo lo que mediste. Para que sea comparable: en la mañana, en ayunas y después de ir al baño.</p>
+        <p class="error-form" id="error-medicion"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton peligro izquierda" id="boton-borrar-medicion">Borrar</button>
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario" value="ok">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Ajustes -->
+  <dialog id="dialogo-ajustes">
+    <div class="dialogo-cuerpo">
+      <h2>Ajustes</h2>
+
+      <div class="ajustes-seccion">
+        <h3>Tema</h3>
+        <div class="segmentado" id="opciones-tema">
+          <button type="button" data-tema="auto">Automático</button>
+          <button type="button" data-tema="claro">Claro</button>
+          <button type="button" data-tema="oscuro">Oscuro</button>
+        </div>
+      </div>
+
+      <div class="ajustes-seccion">
+        <h3>Paleta</h3>
+        <div class="paletas" id="opciones-paleta"></div>
+      </div>
+
+      <div class="ajustes-seccion">
+        <h3>Rutina</h3>
+        <div class="botones-fila"><button type="button" class="boton" data-accion-app="rutina">Editar rutina</button></div>
+        <label class="campo" style="max-width:240px;margin-top:12px"><span>Meta de entrenamientos por semana</span>
+          <input type="number" id="meta-semanal" min="1" max="7" inputmode="numeric"></label>
+      </div>
+
+      <div class="ajustes-seccion">
+        <h3>Descanso</h3>
+        <label class="casilla"><input type="checkbox" id="ajuste-sonido"> Sonar al terminar</label>
+        <label class="casilla"><input type="checkbox" id="ajuste-vibrar"> Vibrar al terminar</label>
+        <p class="info-sync" id="info-notificaciones"></p>
+        <div class="botones-fila"><button type="button" class="boton" id="boton-notificaciones" data-accion-app="notificaciones">Permitir notificaciones</button></div>
+      </div>
+
+      <div class="ajustes-seccion">
+        <h3>Mancuernas y discos</h3>
+        <div class="fila-campos">
+          <label class="campo"><span>Barrita con seguros (kg)</span><input type="text" id="ajuste-barra" inputmode="decimal">
+            <div class="ayuda">Pésala con la báscula de cocina.</div></label>
+          <label class="campo"><span>Máx. discos por lado</span><input type="number" id="ajuste-max-lado" min="1" max="12" inputmode="numeric">
+            <div class="ayuda">Los que caben en la barrita.</div></label>
+        </div>
+        <div id="lista-discos" class="lista-discos"></div>
+        <div class="botones-fila">
+          <button type="button" class="boton" id="boton-nuevo-disco">+ Tipo de disco</button>
+          <button type="button" class="boton" data-accion-app="discos">Abrir calculadora</button>
+        </div>
+      </div>
+
+      <div class="ajustes-seccion">
+        <h3>Sincronización</h3>
+        <p class="info-sync" id="info-sync"></p>
+        <div class="botones-fila" id="botones-sync"></div>
+      </div>
+
+      <div class="ajustes-seccion">
+        <h3>Respaldo</h3>
+        <div class="botones-fila">
+          <button type="button" class="boton" id="boton-exportar">Descargar respaldo (.json)</button>
+          <label class="boton">Restaurar respaldo<input type="file" id="archivo-importar" accept=".json,application/json" hidden></label>
+        </div>
+      </div>
+      <p class="ayuda" style="color:var(--texto-3);font-size:12px;margin:0">Gym · versión <span id="version"></span></p>
+    </div>
+    <div class="dialogo-pie"><button type="button" class="boton primario" data-cerrar>Listo</button></div>
+  </dialog>
+
+  <!-- Conectar con GitHub -->
+  <dialog id="dialogo-conectar">
+    <form method="dialog" id="form-conectar">
+      <div class="dialogo-cuerpo">
+        <h2>Conectar con GitHub</h2>
+        <div class="fila-campos">
+          <label class="campo"><span>Tu usuario de GitHub</span><input type="text" name="usuario" required autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+          <label class="campo"><span>Repo de datos (privado)</span><input type="text" name="repo" required value="gym-datos" autocapitalize="off" spellcheck="false"></label>
+        </div>
+        <label class="campo"><span>Token (fine-grained)</span><input type="password" name="token" required autocomplete="off" spellcheck="false">
+          <div class="ayuda">Solo con permiso <b>Contents: Read and write</b> sobre el repo de datos.</div></label>
+        <p class="ayuda" style="font-size:12.5px;color:var(--texto-3)">Después te pido la contraseña de cifrado.</p>
+        <p class="error-form" id="error-conectar"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario" value="ok" id="boton-conectar-ok">Conectar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Contraseña de cifrado -->
+  <dialog id="dialogo-desbloquear">
+    <form method="dialog" id="form-desbloquear">
+      <div class="dialogo-cuerpo">
+        <h2 id="titulo-contrasena">Escribe tu contraseña de cifrado</h2>
+        <p class="info-sync" id="texto-contrasena"></p>
+        <label class="campo"><span>Contraseña</span><input type="password" name="contrasena" required autocomplete="current-password"></label>
+        <label class="campo oculto" id="repetir-contrasena"><span>Repítela</span><input type="password" name="repetir" autocomplete="new-password"></label>
+        <p class="ayuda" style="font-size:12.5px;color:var(--texto-3)">Queda guardada de forma protegida en este dispositivo: no se vuelve a pedir.</p>
+        <p class="error-form" id="error-desbloquear"></p>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton" data-cerrar>Ahora no</button>
+        <button type="submit" class="boton primario" value="ok">Continuar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
