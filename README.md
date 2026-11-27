@@ -3,7 +3,11 @@
 App web para entrenar con tu rutina, anotar cada serie en vivo y ver tu progreso, tu cuerpo y tu constancia.
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que *Finanzas* y *Semestre*.
 
-**Versión 0.2.2 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+**Versión 0.2.3 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+
+**Novedades de la 0.2.3**
+- **Tema Negro:** además de automático, claro y oscuro, ahora hay *Negro*: el oscuro con fondo negro puro, pensado para pantallas OLED como la del celular.
+- El tema se elige **por dispositivo** (Negro en el celular y claro u oscuro en el PC, por ejemplo); la paleta sí se sincroniza. Cada dispositivo arranca con el tema que tenía.
 
 **Novedades de la 0.2.2**
 - **Todo por gramos:** todos los alimentos van por 100 g, para pesar toda la comida. El huevo se pesa crudo y sin cáscara,
@@ -43,7 +47,7 @@ Actualiza los dos dispositivos.
 - **Cuerpo:** peso y medidas (cintura, cadera, pecho, brazo, muslo, pantorrilla, cuello) con gráfica y promedio de 7 días.
 - **Calendario:** días entrenados, veces por semana contra tu meta, racha y qué día de la rutina te saltas más.
 - **Comida:** ver arriba.
-- Tema claro u oscuro y 7 paletas.
+- Tema automático, claro, oscuro o negro (OLED), elegido en cada dispositivo, y 7 paletas.
 
 ## Publicarla (una sola vez)
 
