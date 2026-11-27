@@ -3,7 +3,10 @@
 App web para entrenar con tu rutina, anotar cada serie en vivo y ver tu progreso, tu cuerpo y tu constancia.
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que *Finanzas* y *Semestre*.
 
-**Versión 0.2.3 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+**Versión 0.2.4 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+
+**Novedades de la 0.2.4**
+- Arreglo: al actualizarse, la app ya no borra la copia sin conexión de tus otras apps (todas viven en el mismo sitio).
 
 **Novedades de la 0.2.3**
 - **Tema Negro:** además de automático, claro y oscuro, ahora hay *Negro*: el oscuro con fondo negro puro, pensado para pantallas OLED como la del celular.

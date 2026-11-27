@@ -1,5 +1,5 @@
 // Permite abrir la app sin internet. Siempre intenta traer la versión nueva primero.
-const CACHE = "gym-v0.2.3";
+const CACHE = "gym-v0.2.4";
 const ARCHIVOS = [
   "./", "index.html", "css/estilos.css",
   "js/app.js", "js/nucleo.js", "js/calculos.js", "js/registros.js", "js/rutina-inicial.js", "js/alimentos-iniciales.js",
@@ -14,9 +14,10 @@ self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
 });
 
+// Todas tus apps comparten el mismo origen (airktcher27.github.io): solo se borran las cachés viejas de ESTA app.
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k.startsWith("gym-")).map((k) => caches.delete(k)))).then(() => self.clients.claim())
   );
 });
 
