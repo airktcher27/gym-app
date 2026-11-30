@@ -13,13 +13,15 @@ const d = () => estado.datos;
 const buscarAlimento = (id) => d().alimentos.find((a) => a.id === id) || null;
 const kcalTxt = (n) => `${Math.round(n).toLocaleString("es-CO")} kcal`;
 const protTxt = (n) => `${decimal(n, 1)} g`;
+// Alimentos por 100 g (modo "gramos"), por 100 ml (modo "ml": leche, jugos, bebidas) o por unidad.
+const medida = (modo) => (modo === "ml" ? "ml" : "g");
 
 function cantidadTxt(c) {
   if (c.modo === "unidad") {
     const u = c.unidad || "unidad";
     return `${decimal(c.cantidad, 2)} ${c.cantidad === 1 ? u : plural(u)}`;
   }
-  return `${decimal(c.cantidad, 0)} g`;
+  return `${decimal(c.cantidad, 0)} ${medida(c.modo)}`;
 }
 function plural(u) {
   if (/[aeiouáéó]$/i.test(u)) return `${u}s`;
@@ -27,7 +29,7 @@ function plural(u) {
   return `${u}es`;
 }
 function porTxt(a) {
-  return a.modo === "unidad" ? `${kcalTxt(a.kcal)} · ${protTxt(a.proteina)} por ${a.unidad || "unidad"}` : `${kcalTxt(a.kcal)} · ${protTxt(a.proteina)} por 100 g`;
+  return a.modo === "unidad" ? `${kcalTxt(a.kcal)} · ${protTxt(a.proteina)} por ${a.unidad || "unidad"}` : `${kcalTxt(a.kcal)} · ${protTxt(a.proteina)} por 100 ${medida(a.modo)}`;
 }
 
 // ---------- pintar ----------
@@ -162,7 +164,7 @@ function abrirEditar(id) {
   $("#dialogo-comida").showModal();
 }
 
-// Al editar algo ya anotado: si el alimento cambió de forma (por unidad → por gramos) o ya no existe,
+// Al editar algo ya anotado: si el alimento cambió de forma (por unidad → por gramos o ml) o ya no existe,
 // se usan los valores que quedaron guardados ese día.
 function alimentoDelDialogo() {
   const a = dialogo?.alimentoId ? buscarAlimento(dialogo.alimentoId) : null;
@@ -194,12 +196,12 @@ function pintarDialogo(cantidadInicial = null) {
   $("#elegido-nombre").textContent = a.nombre;
   $("#elegido-info").textContent = a.desdeRegistro ? "(con los valores guardados ese día)" : porTxt(a);
   $('[data-c="cambiar-alimento"]').classList.toggle("oculto", !!dialogo.editando);
-  $("#etiqueta-cantidad").textContent = a.modo === "unidad" ? `Cantidad (${plural(a.unidad || "unidad")})` : "Cantidad (g)";
+  $("#etiqueta-cantidad").textContent = a.modo === "unidad" ? `Cantidad (${plural(a.unidad || "unidad")})` : `Cantidad (${medida(a.modo)})`;
   const inp = $("#cantidad-comida");
   inp.value = decimal(cantidadInicial ?? a.porcion ?? (a.modo === "unidad" ? 1 : 100), 2);
-  const sugeridas = a.modo === "unidad" ? [0.5, 1, 2, 3, 4] : [30, 50, 100, 150, 200, 250];
+  const sugeridas = a.modo === "unidad" ? [0.5, 1, 2, 3, 4] : a.modo === "ml" ? [100, 200, 250, 300, 500] : [30, 50, 100, 150, 200, 250];
   const opciones = [...new Set([a.porcion, ...sugeridas].filter((x) => x > 0))].sort((x, y) => x - y);
-  $("#chips-cantidad").innerHTML = opciones.map((x) => `<button type="button" class="chip" data-cantidad="${x}">${decimal(x, 2)}${a.modo === "unidad" ? "" : " g"}</button>`).join("");
+  $("#chips-cantidad").innerHTML = opciones.map((x) => `<button type="button" class="chip" data-cantidad="${x}">${decimal(x, 2)}${a.modo === "unidad" ? "" : ` ${medida(a.modo)}`}</button>`).join("");
   actualizarPrevia();
   setTimeout(() => { inp.focus(); inp.select(); }, 30);
 }
@@ -280,10 +282,10 @@ function pintarModoAlimento() {
   for (const b of $("#modo-alimento").children) b.setAttribute("aria-pressed", String(b.dataset.modo === modoAlimento));
   const unidad = modoAlimento === "unidad";
   $("#campo-unidad").classList.toggle("oculto", !unidad);
-  const por = unidad ? `por ${$("#form-alimento").unidad.value.trim() || "unidad"}` : "por 100 g";
+  const por = unidad ? `por ${$("#form-alimento").unidad.value.trim() || "unidad"}` : `por 100 ${medida(modoAlimento)}`;
   $("#etiqueta-kcal").textContent = `Calorías ${por}`;
   $("#etiqueta-proteina").textContent = `Proteína (g) ${por}`;
-  $("#etiqueta-porcion").textContent = unidad ? "Lo que sueles comer (unidades)" : "Lo que sueles comer (g)";
+  $("#etiqueta-porcion").textContent = unidad ? "Lo que sueles comer (unidades)" : `Lo que sueles comer (${medida(modoAlimento)})`;
 }
 
 function pintarMisAlimentos() {
@@ -455,7 +457,7 @@ export function iniciarComida() {
     if (proteina === null || Number.isNaN(proteina) || proteina < 0 || proteina > 200) return error("Revisa la proteína.");
     if (Number.isNaN(porcion) || (porcion !== null && porcion <= 0)) return error("Revisa lo que sueles comer.");
     const valores = {
-      nombre, modo: modoAlimento, unidad: modoAlimento === "unidad" ? f.unidad.value.trim() || "unidad" : "g",
+      nombre, modo: modoAlimento, unidad: modoAlimento === "unidad" ? f.unidad.value.trim() || "unidad" : medida(modoAlimento),
       kcal, proteina, porcion: porcion ?? (modoAlimento === "unidad" ? 1 : 100), nota: f.nota.value.trim(),
     };
     let id = alimentoEditando;

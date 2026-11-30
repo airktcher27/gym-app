@@ -311,7 +311,7 @@ export function cambio(puntos) {
 }
 
 // ---------- comida ----------
-// Un alimento se describe por 100 g (modo "gramos") o por unidad (modo "unidad": una tajada, un huevo, una lata…).
+// Un alimento se describe por 100 g (modo "gramos"), por 100 ml (modo "ml") o por unidad (modo "unidad": una tajada, un huevo, una lata…).
 export function nutrientes(alimento, cantidad) {
   if (!alimento || !(cantidad > 0)) return { kcal: 0, proteina: 0 };
   const factor = alimento.modo === "unidad" ? cantidad : cantidad / 100;

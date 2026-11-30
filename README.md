@@ -3,7 +3,11 @@
 App web para entrenar con tu rutina, anotar cada serie en vivo y ver tu progreso, tu cuerpo y tu constancia.
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que *Finanzas* y *Semestre*.
 
-**Versión 0.2.4 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+**Versión 0.2.5 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+
+**Novedades de la 0.2.5**
+- **Alimentos en mililitros:** al crear un alimento ahora puedes elegir *Por 100 ml* (leche, jugos, bebidas…), además de *Por 100 g* y *Por unidad*.
+  Se anota en ml, con atajos de 100, 200, 250, 300 y 500 ml. Copia los valores por 100 ml de la etiqueta.
 
 **Novedades de la 0.2.4**
 - Arreglo: al actualizarse, la app ya no borra la copia sin conexión de tus otras apps (todas viven en el mismo sitio).
