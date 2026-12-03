@@ -3,7 +3,15 @@
 App web para entrenar con tu rutina, anotar cada serie en vivo y ver tu progreso, tu cuerpo y tu constancia.
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que *Finanzas* y *Semestre*.
 
-**Versión 0.3.0 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+**Versión 0.4.0 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+
+**Novedades de la 0.4.0 · estilos Gatitos y Tinta**
+- Dos estilos nuevos en Ajustes → *Estilo*, cada uno con modo claro, oscuro y negro:
+  - **Gatitos**: azul tinta, durazno y blanco, letras redondeadas (Fredoka y Nunito).
+  - **Tinta**: blanco y negro, tarjetas blancas con contorno grueso y títulos en mayúsculas (Montserrat y Nunito).
+- En los dos, la barra de arriba termina en **gotas de tinta** y un gato se asoma sobre la tarjeta principal; otro aparece al final de la página.
+- Los gatos vienen de una colección de ilustraciones de uso libre (están en la carpeta de gatos, con su LEEME).
+- Sereno, Daylight y Panel siguen igual.
 
 **Novedades de la 0.3.0**
 - **Tres estilos** del sistema de diseño común de tus apps (Ajustes → Estilo): Sereno, Daylight y Panel, sincronizado entre dispositivos;

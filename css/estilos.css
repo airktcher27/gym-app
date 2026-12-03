@@ -651,3 +651,11 @@ html[data-estilo="daylight"] .tarjeta-destacada .dia-semana.hecho { background: 
 html[data-estilo="daylight"] .relleno-mini { background: var(--highlight); }
 .relleno-mini.bien { background: var(--bien); }
 .relleno-mini.mal { background: var(--riesgo); }
+
+/* ----- Gatitos y Tinta ----- */
+html {
+  --gato-destacada: url("../img/gatos/camara-sticker.webp");
+  --gato-pie: url("../img/gatos/vaso-sticker.webp");
+}
+:is(html[data-estilo="gatitos"], html[data-estilo="tinta"]) { --enlace: var(--ink); }
+.estilos-opciones { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; }
