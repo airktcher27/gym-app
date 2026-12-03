@@ -3,7 +3,13 @@
 App web para entrenar con tu rutina, anotar cada serie en vivo y ver tu progreso, tu cuerpo y tu constancia.
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que *Finanzas* y *Semestre*.
 
-**Versión 0.2.5 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+**Versión 0.3.0 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+
+**Novedades de la 0.3.0**
+- **Tres estilos** del sistema de diseño común de tus apps (Ajustes → Estilo): Sereno, Daylight y Panel, sincronizado entre dispositivos;
+  el **modo** (automático, claro, oscuro o negro) sigue siendo de cada dispositivo. Reemplaza a las paletas.
+- Arriba de **Entrenar**: tu semana (días entrenados contra la meta y qué día te toca) y cuatro cifras: calorías y proteína de hoy,
+  racha de semanas cumpliendo la meta y último peso.
 
 **Novedades de la 0.2.5**
 - **Alimentos en mililitros:** al crear un alimento ahora puedes elegir *Por 100 ml* (leche, jugos, bebidas…), además de *Por 100 g* y *Por unidad*.

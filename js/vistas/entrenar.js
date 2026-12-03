@@ -137,6 +137,63 @@ export function pintarEntrenar() {
   }
 }
 
+// ---------- resumen de arriba: la semana y cuatro cifras ----------
+const DECORADO = `<svg class="decorado" viewBox="0 0 220 150" aria-hidden="true">
+  <g class="deco-sereno" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <path d="M40 150C80 105 125 70 205 22"/><path d="M98 98c-22-6-36-24-35-50 25 4 39 22 35 50z"/><path d="M132 72c-3-22 7-43 32-50 4 25-9 43-32 50z"/><path d="M126 106c18-14 43-14 58 4-18 14-43 14-58-4z"/>
+  </g>
+  <g class="deco-daylight"><circle cx="160" cy="46" r="24"/><path d="M40 150l56-58 36 30 42-50 66 78z"/><path d="M96 150l64-50 34 22 46-26v54z"/></g>
+  <g class="deco-panel">${Array.from({ length: 21 }, (_, i) => `<circle cx="${70 + (i % 7) * 22}" cy="${22 + Math.floor(i / 7) * 20}" r="3"/>`).join("")}</g>
+</svg>`;
+const LETRAS = ["L", "M", "M", "J", "V", "S", "D"];
+const sumarDias = (iso, n) => { const d = new Date(`${iso}T12:00:00`); d.setDate(d.getDate() + n); return hoyISO(d); };
+const enteroCO = (n) => Math.round(n || 0).toLocaleString("es-CO");
+
+function htmlResumen(sugeridoId) {
+  const d = estado.datos;
+  const a = d.ajustes;
+  const hoy = hoyISO();
+  const meta = Number(a.metaSemanal) || 4;
+  const fechas = new Set(d.sesiones.filter((s) => s.fin && s.inicio && s.ejercicios.some((e) => seriesHechas(e).length)).map((s) => hoyISO(new Date(s.inicio))));
+  const lunes = sumarDias(hoy, -((new Date(`${hoy}T12:00:00`).getDay() + 6) % 7));
+  const semana = LETRAS.map((letra, i) => { const f = sumarDias(lunes, i); return { letra, hecho: fechas.has(f), hoy: f === hoy }; });
+  const hechos = semana.filter((x) => x.hecho).length;
+  let racha = hechos >= meta ? 1 : 0;
+  for (let w = 1; w < 104; w++) {
+    let n = 0;
+    for (let i = 0; i < 7; i++) if (fechas.has(sumarDias(lunes, -7 * w + i))) n++;
+    if (n >= meta) racha++; else break;
+  }
+  const sugerido = sugeridoId ? buscarDia(sugeridoId) : null;
+  const titulo = fechas.has(hoy) ? "Ya entrenaste hoy." : hechos >= meta ? "Meta de la semana cumplida." : sugerido ? `Te toca: ${sugerido.nombre}` : "¿Entrenas hoy?";
+  const puntos = semana.map((x) => `<span class="dia-semana ${x.hecho ? "hecho" : ""} ${x.hoy ? "es-hoy" : ""}" title="${x.hecho ? "Entrenaste" : ""}">${x.letra}</span>`).join("");
+
+  const comidasHoy = d.comidas.filter((c) => c.fecha === hoy);
+  const kcal = comidasHoy.reduce((t, c) => t + (Number(c.kcal) || 0), 0);
+  const prot = comidasHoy.reduce((t, c) => t + (Number(c.proteina) || 0), 0);
+  const pesos = d.cuerpo.filter((m) => m.peso > 0 && m.fecha).sort((x, y) => x.fecha.localeCompare(y.fecha));
+  const peso = pesos[pesos.length - 1];
+  const barra = (pct, clase = "") => `<span class="barra-mini"><span class="relleno-mini ${clase}" style="width:${Math.min(1, Math.max(0, pct)) * 100}%"></span></span>`;
+  const mini = (etiqueta, cifra, detalle, extra = "") => `<div class="mini-dato"><span class="mini-etiqueta">${etiqueta}</span><span class="mini-cifra">${cifra}</span>${extra}<span class="mini-detalle">${detalle}</span></div>`;
+
+  return `<div class="resumen-entreno">
+    <div class="tarjeta-destacada">${DECORADO}
+      <span class="destacada-texto">
+        <span class="etiqueta-destacada">Esta semana</span>
+        <span class="destacada-titulo">${escapar(titulo)}</span>
+        <span class="semana-puntos">${puntos}</span>
+      </span>
+      <span class="destacada-cifra">${hechos}<small>de ${meta}</small></span>
+    </div>
+    <div class="mini-datos">
+      ${mini("Calorías hoy", enteroCO(kcal), a.metaKcal ? `de ${enteroCO(a.metaKcal)} kcal` : "kcal", a.metaKcal ? barra(kcal / a.metaKcal, kcal > a.metaKcal * 1.05 ? "mal" : "") : "")}
+      ${mini("Proteína hoy", `${enteroCO(prot)} g`, a.metaProteina ? `de ${enteroCO(a.metaProteina)} g` : "gramos", a.metaProteina ? barra(prot / a.metaProteina, prot >= a.metaProteina ? "bien" : "") : "")}
+      ${mini("Racha", racha, `semana${racha === 1 ? "" : "s"} seguidas`)}
+      ${mini("Peso", peso ? `${decimal(peso.peso, 1)} kg` : "—", peso ? escapar(fechaRelativa(peso.fecha)) : "sin registrar")}
+    </div>
+  </div>`;
+}
+
 function pintarInicio() {
   const d = estado.datos;
   const ordenadas = sesionesOrdenadas();
@@ -180,7 +237,8 @@ function pintarInicio() {
     <div class="cabeza"><h1>Entrenar</h1><div class="espaciador"></div>
       <button class="boton" data-acc="discos">Discos</button>
       <button class="boton" data-acc="rutina">Editar rutina</button></div>
-    <h2 class="titulo-seccion primero">¿Qué entrenas hoy?</h2>
+    ${htmlResumen(masTiempo)}
+    <h2 class="titulo-seccion">¿Qué entrenas hoy?</h2>
     <div class="dias">${tarjetas}
       <button class="tarjeta-dia libre" data-acc="empezar" data-dia="libre">
         <span class="tarjeta-dia-nombre">Libre</span>
