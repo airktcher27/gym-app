@@ -1,6 +1,6 @@
 // Núcleo compartido entre las pestañas: estado, guardado, utilidades y catálogos.
 
-export const VERSION = "0.4.0";
+export const VERSION = "0.4.1";
 export const ESQUEMA = 1;
 
 export const estado = { datos: null };
