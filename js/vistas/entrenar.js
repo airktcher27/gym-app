@@ -27,7 +27,9 @@ function config(ejSesion) {
 function seriesIniciales(e, sesiones, excluir = null) {
   const u = ultimaVez(sesiones, e, { excluir });
   const sg = sugerencia(e, u, opcionesDiscos());
-  const peso = e.carga === "corporal" ? (u?.peso > 0 ? u.peso : null) : (sg.peso ?? u?.peso ?? e.pesoInicial ?? null);
+  // Se arranca con el peso que de verdad usaste la vez pasada (p. ej. 4,25), sin redondearlo a los discos.
+  // Si toca subir, la pista lo sugiere con un botón «Usar X kg» y tú decides.
+  const peso = e.carga === "corporal" ? (u?.peso > 0 ? u.peso : null) : (u?.peso > 0 ? u.peso : sg.peso ?? e.pesoInicial ?? null);
   return Array.from({ length: Math.max(1, e.series || 1) }, () => ({ peso, reps: null, rir: null, hecha: false }));
 }
 
@@ -269,7 +271,10 @@ function pintarSesion(s) {
     const ultimaTxt = u
       ? `${u.origen === "sesion" ? `La vez pasada (${escapar(fechaRelativa(u.fecha))})` : "Último registro del Excel"}: <b>${escapar(textoSeries(u.series))}</b>`
       : "Primera vez";
-    const pista = pasada ? "" : `<div class="pista pista-${sg.tipo}">${sg.tipo === "subir" ? "↑ " : ""}${escapar(sg.texto)}</div>`;
+    const pendientes = ej.series.filter((x) => !x.hecha);
+    const puedeUsar = sg.tipo === "subir" && sg.peso > 0 && e.carga !== "corporal" && pendientes.some((x) => Math.abs((x.peso || 0) - sg.peso) > 1e-6);
+    const pista = pasada ? "" : `<div class="pista pista-${sg.tipo}">${sg.tipo === "subir" ? "↑ " : ""}${escapar(sg.texto)}${puedeUsar
+      ? ` <button type="button" class="boton boton-chico usar-sugerido" data-acc="usar-sugerido" data-peso="${sg.peso}">Usar ${escapar(kg(sg.peso))}</button>` : ""}</div>`;
     const corporal = e.carga === "corporal";
     const filas = ej.series.map((x, j) => {
       const antes = u?.series[j] ?? u?.series[u.series.length - 1];
@@ -497,6 +502,13 @@ export function iniciarEntrenar() {
         const ej = s.ejercicios[i];
         if (seriesHechas(ej).length && !confirm(`¿Quitar ${ej.nombre} de este entrenamiento? Se pierden sus series marcadas.`)) return;
         s.ejercicios.splice(i, 1);
+        guardarYa();
+        pintar();
+        break;
+      }
+      case "usar-sugerido": {
+        const peso = Number(b.dataset.peso);
+        if (peso > 0) for (const x of s.ejercicios[i].series) if (!x.hecha) x.peso = peso;
         guardarYa();
         pintar();
         break;

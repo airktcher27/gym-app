@@ -296,6 +296,7 @@ textarea { font: inherit; color: inherit; }
 .ej-meta { margin: 3px 0 0; font-size: 13px; color: var(--texto-3); }
 .ej-ultima { margin: 6px 0 0; font-size: 13.5px; color: var(--texto-2); }
 .pista { margin-top: 8px; font-size: 13.5px; padding: 7px 10px; border-radius: 9px; background: var(--superficie-2); color: var(--texto-2); }
+.pista .usar-sugerido { margin-left: 8px; vertical-align: middle; }
 .pista-subir { background: color-mix(in srgb, var(--bien) 15%, transparent); color: var(--bien); font-weight: 600; }
 .pista-bajo { background: color-mix(in srgb, var(--cuidado) 16%, transparent); color: var(--texto); }
 .pista-maximo { background: var(--acento-suave); color: var(--texto); }
