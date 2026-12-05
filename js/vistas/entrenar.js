@@ -154,7 +154,7 @@ function htmlResumen(sugeridoId) {
   const a = d.ajustes;
   const hoy = hoyISO();
   const meta = Number(a.metaSemanal) || 4;
-  const fechas = new Set(d.sesiones.filter((s) => s.fin && s.inicio && s.ejercicios.some((e) => seriesHechas(e).length)).map((s) => hoyISO(new Date(s.inicio))));
+  const fechas = new Set(d.sesiones.filter((s) => s.fin && s.fecha && s.ejercicios.some((e) => seriesHechas(e).length)).map((s) => s.fecha));
   const lunes = sumarDias(hoy, -((new Date(`${hoy}T12:00:00`).getDay() + 6) % 7));
   const semana = LETRAS.map((letra, i) => { const f = sumarDias(lunes, i); return { letra, hecho: fechas.has(f), hoy: f === hoy }; });
   const hechos = semana.filter((x) => x.hecho).length;
