@@ -223,9 +223,24 @@ function pintarLista() {
     || `<p class="vacio">No hay alimentos con ese nombre. Créalo con “+ Alimento nuevo”.</p>`;
 }
 
+// El alimento de un ítem de comida guardada. Si no está entre tus alimentos (una receta que llegó de Alacena,
+// o un alimento que borraste), se usan los valores que quedaron guardados con el ítem o, en comidas guardadas
+// antes de la 0.4.4, los de la última vez que lo anotaste.
+function alimentoDeItem(it) {
+  const a = buscarAlimento(it.alimentoId);
+  if (a) return a;
+  if (it.nombre && it.modo) return { id: it.alimentoId, nombre: it.nombre, modo: it.modo, unidad: it.unidad, kcal: it.kcal || 0, proteina: it.proteina || 0 };
+  const c = [...d().comidas].reverse().find((x) => x.alimentoId === it.alimentoId && x.cantidad > 0);
+  return c ? fotoDeComida(c) : null;
+}
+function fotoDeComida(c) {
+  const base = c.modo === "unidad" ? 1 : 100;
+  return { id: c.alimentoId, nombre: c.nombre, modo: c.modo, unidad: c.unidad, kcal: ((c.kcal || 0) / c.cantidad) * base, proteina: ((c.proteina || 0) / c.cantidad) * base };
+}
+
 function totalPlantilla(p) {
   return p.items.reduce((t, it) => {
-    const v = nutrientes(buscarAlimento(it.alimentoId), it.cantidad);
+    const v = nutrientes(alimentoDeItem(it), it.cantidad);
     return { kcal: t.kcal + v.kcal, proteina: t.proteina + v.proteina };
   }, { kcal: 0, proteina: 0 });
 }
@@ -235,7 +250,7 @@ function pintarPlantillas() {
   $("#comida-plantillas").innerHTML = ps.length
     ? ps.map((p) => {
         const t = totalPlantilla(p);
-        const nombres = p.items.map((it) => buscarAlimento(it.alimentoId)?.nombre).filter(Boolean).join(", ");
+        const nombres = p.items.map((it) => alimentoDeItem(it)?.nombre).filter(Boolean).join(", ");
         return `<div class="fila-plantilla">
           <button type="button" class="fila-elegir" data-usar-plantilla="${p.id}"><b>${escapar(p.nombre)}</b><span>${kcalTxt(t.kcal)} · ${protTxt(t.proteina)} — ${escapar(nombres)}</span></button>
           <button type="button" class="boton boton-icono fantasma" data-borrar-plantilla="${p.id}" aria-label="Borrar ${escapar(p.nombre)}">×</button>
@@ -352,7 +367,12 @@ export function iniciarComida() {
         const momento = MOMENTOS.find((m) => m.clave === b.dataset.momento)?.nombre || "Comida";
         const nombre = prompt("Nombre de esta comida (por ejemplo: Desayuno de siempre)", `${momento} de siempre`);
         if (!nombre?.trim()) return;
-        d().plantillas.push({ id: nuevoId(), nombre: nombre.trim(), items: items.map((c) => ({ alimentoId: c.alimentoId, cantidad: c.cantidad })) });
+        d().plantillas.push({ id: nuevoId(), nombre: nombre.trim(), items: items.map((c) => {
+          const it = { alimentoId: c.alimentoId, cantidad: c.cantidad };
+          // Lo que no está entre tus alimentos (p. ej. una receta de Alacena) se guarda con sus valores.
+          if (!buscarAlimento(c.alimentoId) && c.cantidad > 0) { const f = fotoDeComida(c); Object.assign(it, { nombre: f.nombre, modo: f.modo, unidad: f.unidad, kcal: f.kcal, proteina: f.proteina }); }
+          return it;
+        }) });
         guardar();
         toast(`Guardaste “${nombre.trim()}”. La encuentras en Agregar → Comidas guardadas.`);
         break;
@@ -374,7 +394,7 @@ export function iniciarComida() {
       const pl = d().plantillas.find((x) => x.id === up.dataset.usarPlantilla);
       let n = 0;
       for (const it of pl.items) {
-        const a = buscarAlimento(it.alimentoId);
+        const a = alimentoDeItem(it);
         if (a) { agregarComida(a, it.cantidad, dialogo.momento); n++; }
       }
       guardar();

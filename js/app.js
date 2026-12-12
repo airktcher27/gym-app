@@ -5,7 +5,7 @@ import { rutinaInicial, ejercicioVacio } from "./rutina-inicial.js";
 import { sembrarComida } from "./alimentos-iniciales.js";
 import {
   VERSION, ESQUEMA, estado, ganchos, $, escapar, clonar, toast, nuevoId, numero, decimal,
-  antesDeCambio, tomarAnterior, olvidarAnterior, preferencia, guardarPreferencia,
+  antesDeCambio, tomarAnterior, olvidarAnterior, preferencia, guardarPreferencia, hoyISO,
 } from "./nucleo.js";
 import { pintarEntrenar, iniciarEntrenar } from "./vistas/entrenar.js";
 import { iniciarRutina } from "./vistas/rutina.js";
@@ -494,7 +494,7 @@ function descargarRespaldo(nombre = "gym-respaldo") {
   const blob = new Blob([JSON.stringify({ app: "gym", version: VERSION, exportado: new Date().toISOString(), datos: estado.datos }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `${nombre}-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `${nombre}-${hoyISO()}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

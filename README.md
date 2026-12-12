@@ -3,7 +3,11 @@
 App web para entrenar con tu rutina, anotar cada serie en vivo y ver tu progreso, tu cuerpo y tu constancia.
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que *Finanzas* y *Semestre*.
 
-**Versión 0.4.0 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+**Versión 0.4.4 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+
+**Novedades de la 0.4.4**
+- Las **comidas guardadas** que incluyen una receta anotada desde Alacena ya no suman 0 kcal: la receta se guarda con sus calorías y proteína, y las que guardaste antes toman los valores de la última vez que la anotaste.
+- El respaldo que descargas lleva la fecha de Colombia (antes, después de las 7 p. m. salía con la fecha del día siguiente).
 
 **Novedades de la 0.4.0 · estilos Gatitos y Tinta**
 - Dos estilos nuevos en Ajustes → *Estilo*, cada uno con modo claro, oscuro y negro:
