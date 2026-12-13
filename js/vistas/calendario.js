@@ -73,14 +73,14 @@ export function pintarCalendario() {
     const alto = Math.round((w.cuenta / maxBarra) * 90);
     const esta = w.lunes === lunesDe(hoy);
     return `<div class="barra-semana ${w.cuenta >= meta ? "cumple" : ""} ${esta ? "actual" : ""}" title="Semana del ${escapar(fechaCorta(w.lunes))}: ${w.cuenta}">
-      <span class="barra-valor">${w.cuenta || ""}</span><span class="barra-relleno" style="height:${alto}px"></span>
+      <span class="barra-valor">${w.cuenta || ""}</span><span class="barra-relleno mv-llena" style="height:${alto}px"></span>
       <span class="barra-etiqueta">${esta ? "Esta" : `${Number(w.lunes.slice(8))}/${Number(w.lunes.slice(5, 7))}`}</span></div>`;
   }).join("");
 
   const filasDias = sal.dias.map((x) => `
     <div class="fila-saltados ${masFlojo.some((y) => y.diaId === x.diaId) ? "flojo" : ""}">
       <span class="nombre"><span class="punto-dia" style="background:${x.color}"></span>${escapar(x.nombre)}</span>
-      <span class="pista-barra"><span style="width:${sal.semanas ? (x.hechas / sal.semanas) * 100 : 0}%;background:${x.color}"></span></span>
+      <span class="pista-barra"><span class="mv-llena" style="width:${sal.semanas ? (x.hechas / sal.semanas) * 100 : 0}%;background:${x.color}"></span></span>
       <span class="cuenta">${x.hechas} de ${sal.semanas} sem.</span>
     </div>`).join("");
 
@@ -90,7 +90,7 @@ export function pintarCalendario() {
       ${tile("Esta semana", `${c.estaSemana} / ${meta}`, c.estaSemana >= meta ? "¡meta cumplida!" : `te falta${meta - c.estaSemana === 1 ? "" : "n"} ${meta - c.estaSemana}`)}
       ${tile("Racha", `${c.racha} sem.`, c.racha ? `seguidas con ${meta} o más` : `semanas seguidas con ${meta} o más`)}
       ${tile("Promedio", c.promedio === null ? "—" : `${decimal(c.promedio, 1)} / sem.`, "en las últimas semanas completas")}
-      ${tile("Total", `${c.total}`, "entrenamientos registrados")}
+      ${tile("Total", `<span data-mv-cuenta="${c.total}">${c.total}</span>`, "entrenamientos registrados")}
     </div>
     <div class="dos-columnas">
       <section class="panel">${pintarMes(sesiones)}</section>

@@ -660,3 +660,64 @@ html {
 }
 :is(html[data-estilo="gatitos"], html[data-estilo="tinta"]) { --enlace: var(--ink); }
 .estilos-opciones { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; }
+
+/* ===== Sobrio y movimiento (base común diseno-apps 1.0.0) ===== */
+/* Puente de Sobrio: tarjeta de la semana en la barra oscura, cifras en tarjetas pastel y barra de abajo oscura.
+   Solo con Sobrio: los otros estilos se ven igual que antes. */
+html[data-estilo="sobrio"] .tarjeta-destacada { background: var(--rail); color: var(--on-rail); }
+html[data-estilo="sobrio"][data-modo="negro"] .tarjeta-destacada { border: 1px solid var(--line); }
+html[data-estilo="sobrio"] .tarjeta-destacada .dia-semana.hecho { background: var(--on-rail); color: var(--rail); border-color: var(--on-rail); }
+html[data-estilo="sobrio"] :is(.mini-dato, .resumen .tarjeta-dato) { background: var(--tarjeta-1); color: var(--tinta-tarjeta); }
+html[data-estilo="sobrio"] :is(.mini-dato, .resumen .tarjeta-dato):nth-child(4n+2) { background: var(--tarjeta-2); }
+html[data-estilo="sobrio"] :is(.mini-dato, .resumen .tarjeta-dato):nth-child(4n+3) { background: var(--tarjeta-3); }
+html[data-estilo="sobrio"] :is(.mini-dato, .resumen .tarjeta-dato):nth-child(4n+4) { background: var(--tarjeta-4); }
+html[data-estilo="sobrio"] :is(.mini-etiqueta, .mini-detalle, .tarjeta-dato .titulo, .tarjeta-dato .detalle) { color: var(--tinta-tarjeta-suave); }
+html[data-estilo="sobrio"] .mini-dato .barra-mini { background: color-mix(in srgb, var(--tinta-tarjeta) 14%, transparent); }
+html[data-estilo="sobrio"] .tarjeta-dia.mv-vivo:hover { background: var(--superficie); }
+@media (max-width: 760px) {
+  html[data-estilo="sobrio"] .barra-inferior { background: var(--rail); border-top-color: transparent; }
+  html[data-estilo="sobrio"] .barra-inferior a { color: color-mix(in srgb, var(--on-rail) 62%, var(--rail)); }
+  html[data-estilo="sobrio"] .barra-inferior a[aria-current="page"] { color: var(--on-rail); }
+}
+
+/* Presionar (efecto 3) en botones, filas y celdas que se tocan. */
+:is(.boton, .check, .chip, .pildora, .estilo-opcion, .fila-sesion, .fila-historial, .fila-medicion, .fila-agregar,
+  .fila-elegir, .barra-dia, .celda.con, #opciones-tema button, .segmentado button) {
+  transition: scale var(--dur-1, 120ms) var(--ease-salida, ease);
+}
+:is(.boton, .check, .chip, .pildora, .estilo-opcion, .fila-sesion, .fila-historial, .fila-medicion, .fila-agregar,
+  .fila-elegir, .barra-dia, .celda.con, #opciones-tema button, .segmentado button):active:not(:disabled) { scale: var(--mv-presiona, 1); }
+html[data-movimiento="apagado"] :is(.boton, .check, .chip, .pildora, .estilo-opcion, .fila-sesion, .fila-historial, .fila-medicion,
+  .fila-agregar, .fila-elegir, .barra-dia, .celda.con, #opciones-tema button, .segmentado button) { transition: none; }
+
+/* Check de la serie: se dibuja al marcarla (efecto 12). */
+.check svg { width: 20px; height: 20px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Barras verticales (calorías y veces por semana): crecen desde abajo. */
+.barra-relleno.mv-llena { transform-origin: 50% 100%; }
+html.mv-js[data-movimiento="completo"] .barra-relleno.mv-llena:not(.mv-visto) { scale: 1 0; }
+
+/* Títulos de día fijos (S8) dentro de Rutina y de Agregar ejercicio. */
+/* En esos dos diálogos el margen de arriba pasa al título, para que el día se pegue justo al borde. */
+dialog .dialogo-cuerpo[data-mv-scroller] { padding-top: 0; }
+dialog .dialogo-cuerpo[data-mv-scroller] > h2:first-child { padding-top: 20px; }
+dialog .mv-fijo { background: var(--superficie); padding-top: 6px; padding-bottom: 6px; }
+dialog .mv-fijo.mv-pegado { box-shadow: 0 1px 0 var(--borde); }
+.agregar-lista .subtitulo.mv-fijo { margin-top: 4px; }
+
+/* La barra de abajo del celular se esconde al bajar (S6): el temporizador y los avisos bajan con ella. */
+.temporizador, .toast { transition: translate var(--dur-3, 320ms) var(--ease-salida, ease); }
+@media (max-width: 760px) {
+  body:has(.barra-inferior.mv-oculta) :is(.temporizador, .toast) { translate: 0 54px; }
+  html[data-movimiento="suave"] body:has(.barra-inferior.mv-oculta) :is(.temporizador, .toast) { translate: none; }
+}
+html[data-movimiento="apagado"] :is(.temporizador, .toast) { transition: none; }
+
+/* Volver arriba (S7): por encima de la barra de abajo y del temporizador. */
+body.con-temporizador { --mv-arriba-alto: 110px; }
+@media (max-width: 760px) {
+  body { --mv-arriba-alto: 60px; }
+  body.con-temporizador { --mv-arriba-alto: 150px; }
+  body:has(.barra-inferior.mv-oculta) { --mv-arriba-alto: 0px; }
+  body.con-temporizador:has(.barra-inferior.mv-oculta) { --mv-arriba-alto: 96px; }
+}

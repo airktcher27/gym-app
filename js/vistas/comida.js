@@ -1,5 +1,5 @@
 // Pestaña Comida: calorías y proteína del día contra tu meta, alimentos guardados, comidas guardadas y resumen semanal.
-import { $, estado, guardar, pintar, toast, escapar, nuevoId, numero, decimal, hoyISO, fechaCorta, antesDeCambio } from "../nucleo.js";
+import { $, estado, guardar, pintar, toast, escapar, nuevoId, numero, decimal, hoyISO, fechaCorta, antesDeCambio, reordenarVivo } from "../nucleo.js";
 import { nutrientes, totalesDia, resumenSemanaComida, alimentosFrecuentes, sumarDias, mediaMovil } from "../calculos.js";
 import { MOMENTOS } from "../alimentos-iniciales.js";
 
@@ -36,7 +36,7 @@ function porTxt(a) {
 function medidor(titulo, valor, meta, formato, unidad) {
   if (!meta) {
     return `<div class="medidor"><div class="medidor-cabeza"><span>${titulo}</span><b>${formato(valor)}</b></div>
-      <div class="medidor-pista"><span style="width:0"></span></div><div class="medidor-pie"><button class="enlace" data-c="metas">Ponte una meta</button></div></div>`;
+      <div class="medidor-pista"><span class="mv-llena" style="width:0"></span></div><div class="medidor-pie"><button class="enlace" data-c="metas">Ponte una meta</button></div></div>`;
   }
   const pct = Math.min(100, (valor / meta) * 100);
   const resta = meta - valor;
@@ -46,7 +46,7 @@ function medidor(titulo, valor, meta, formato, unidad) {
     : pasado || resta === 0 ? "¡meta cumplida!" : `faltan ${protTxt(resta)}`;
   return `<div class="medidor ${pasado ? (unidad === "kcal" ? "excedido" : "cumplido") : ""}">
     <div class="medidor-cabeza"><span>${titulo}</span><b>${formato(valor)}</b><span class="de-meta">/ ${formato(meta)}</span></div>
-    <div class="medidor-pista"><span style="width:${pct}%"></span></div>
+    <div class="medidor-pista"><span class="mv-llena" style="width:${pct}%"></span></div>
     <div class="medidor-pie">${pie}</div></div>`;
 }
 
@@ -61,7 +61,7 @@ export function pintarComida() {
   const secciones = MOMENTOS.map((m) => {
     const pm = t.porMomento[m.clave];
     const items = pm.items.map((c) => `
-      <div class="item-comida">
+      <div class="item-comida" data-mv-id="${c.id}">
         <button type="button" class="item-comida-texto" data-editar-comida="${c.id}">
           <span class="item-nombre">${escapar(c.nombre)}</span>
           <span class="item-cantidad">${escapar(cantidadTxt(c))}</span>
@@ -69,15 +69,15 @@ export function pintarComida() {
         <span class="item-valores">${kcalTxt(c.kcal)}<small>${protTxt(c.proteina)}</small></span>
         <button type="button" class="boton boton-icono fantasma" data-borrar-comida="${c.id}" aria-label="Quitar ${escapar(c.nombre)}">×</button>
       </div>`).join("");
-    return `<section class="momento">
-      <div class="momento-cabeza">
+    return `<section class="momento" data-momento="${m.clave}">
+      <div class="momento-cabeza" data-mv-id="cabeza">
         <h3>${m.nombre}</h3>
         ${pm.items.length ? `<span class="momento-total">${kcalTxt(pm.kcal)} · ${protTxt(pm.proteina)}</span>` : ""}
         <div class="espaciador"></div>
         <button type="button" class="boton" data-c="agregar" data-momento="${m.clave}">+ Agregar</button>
       </div>
       ${items}
-      ${pm.items.length > 1 ? `<button type="button" class="enlace guardar-plantilla" data-c="guardar-plantilla" data-momento="${m.clave}">Guardar como comida para repetirla</button>` : ""}
+      ${pm.items.length > 1 ? `<button type="button" class="enlace guardar-plantilla" data-mv-id="plantilla" data-c="guardar-plantilla" data-momento="${m.clave}">Guardar como comida para repetirla</button>` : ""}
     </section>`;
   }).join("");
 
@@ -90,7 +90,7 @@ export function pintarComida() {
     const protOk = a.metaProteina && x.proteina >= a.metaProteina;
     return `<button type="button" class="barra-dia ${clase} ${x.fecha === fecha ? "actual" : ""}" data-ir-fecha="${x.fecha}" title="${escapar(fechaCorta(x.fecha))}: ${x.anotado ? `${kcalTxt(x.kcal)}, ${protTxt(x.proteina)}` : "sin anotar"}">
       <span class="barra-valor">${x.anotado ? Math.round(x.kcal) : ""}</span>
-      <span class="barra-relleno" style="height:${alto}px"></span>
+      <span class="barra-relleno mv-llena" style="height:${alto}px"></span>
       <span class="barra-etiqueta">${escapar(fechaCorta(x.fecha).split(" ")[0])}<i class="${protOk ? "prot-ok" : ""}">${x.anotado ? `${Math.round(x.proteina)} g` : "·"}</i></span>
     </button>`;
   }).join("");
@@ -340,10 +340,13 @@ export function iniciarComida() {
     const br = e.target.closest("[data-borrar-comida]");
     if (br) {
       const c = d().comidas.find((x) => x.id === br.dataset.borrarComida);
+      const momento = br.closest("[data-momento]")?.dataset.momento;
       antesDeCambio();
       d().comidas = d().comidas.filter((x) => x.id !== c.id);
       guardar({ deshacible: true });
-      pintar();
+      // Las demás filas de esa comida suben a su nuevo lugar (efecto 9).
+      if (momento) reordenarVivo(`#vista-comida .momento[data-momento="${momento}"]`, pintar);
+      else pintar();
       toast(`Quitaste ${c.nombre}`, { deshacer: true });
       return;
     }

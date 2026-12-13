@@ -39,7 +39,7 @@ export function pintarCuerpo() {
 
   const lista = [...d.cuerpo].sort((a, b) => b.fecha.localeCompare(a.fecha)).map((m) => {
     const partes = MEDIDAS.filter((x) => Number.isFinite(m[x.clave])).map((x) => `${x.clave === "peso" ? "" : `${x.nombre.toLowerCase()} `}${decimal(m[x.clave], 1)} ${x.unidad}`);
-    return `<button class="fila-medicion" data-medicion="${m.id}"><span class="fila-historial-fecha">${escapar(fechaCorta(m.fecha))}</span><span>${escapar(partes.join(" · "))}</span></button>`;
+    return `<button class="fila-medicion mv-aparece" data-medicion="${m.id}"><span class="fila-historial-fecha">${escapar(fechaCorta(m.fecha))}</span><span>${escapar(partes.join(" · "))}</span></button>`;
   }).join("");
 
   v.innerHTML = `

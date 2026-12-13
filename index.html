@@ -20,26 +20,33 @@
         panel: "family=Space+Grotesk:wght@400;500;600;700&family=DotGothic16",
         gatitos: "family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800",
         tinta: "family=Montserrat:wght@500;600;700;800&family=Nunito:wght@400;600;700;800",
+        sobrio: "", // Sobrio trae su letra dentro de la app (css/fuentes-sobrio.css)
       };
       const a = JSON.parse(localStorage.getItem("gym:apariencia") || "{}");
       const raiz = document.documentElement;
       const pedido = a.estilo || localStorage.getItem("apps:estilo");
-      const estilo = FUENTES[pedido] ? pedido : "sereno";
+      const estilo = pedido in FUENTES ? pedido : "sereno";
       const modo = a.tema === "claro" || a.tema === "oscuro" || a.tema === "negro" ? a.tema
         : (matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro");
       raiz.dataset.estilo = estilo;
       raiz.dataset.modo = modo;
       raiz.dataset.tema = modo === "claro" ? "claro" : "oscuro";
-      document.getElementById("fuentes-estilo").href = "https://fonts.googleapis.com/css2?" + FUENTES[estilo] + "&display=swap";
+      const enlace = document.getElementById("fuentes-estilo");
+      if (FUENTES[estilo]) enlace.href = "https://fonts.googleapis.com/css2?" + FUENTES[estilo] + "&display=swap";
+      else enlace.removeAttribute("href");
       if (a.fondo) document.querySelector('meta[name="theme-color"]').setAttribute("content", a.fondo);
     } catch {}
   </script>
-  <link rel="stylesheet" href="css/temas.css?v=0.4.3">
-  <link rel="stylesheet" href="css/estilos.css?v=0.4.3">
-  <link rel="stylesheet" href="css/gatitos.css?v=0.4.3">
+  <script src="js/apariencia.js?v=0.5.0"></script>
+  <link rel="stylesheet" href="css/temas.css?v=0.5.0">
+  <link rel="stylesheet" href="css/fuentes-sobrio.css?v=0.5.0">
+  <link rel="stylesheet" href="css/movimiento.css?v=0.5.0">
+  <link rel="stylesheet" href="css/estilos.css?v=0.5.0">
+  <link rel="stylesheet" href="css/gatitos.css?v=0.5.0">
+  <script src="js/movimiento.js?v=0.5.0" defer></script>
 </head>
 <body>
-  <header class="barra">
+  <header class="barra mv-vt-cabecera">
     <div class="marca">
       <span class="marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 7.5v9M17.5 7.5v9M4 9.5v5M20 9.5v5M6.5 12h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></span>
       <span class="marca-texto">Gym</span>
@@ -81,7 +88,9 @@
     </div>
   </div>
 
-  <nav class="barra-inferior" aria-label="Secciones">
+  <button class="mv-arriba" type="button" aria-label="Volver arriba">↑</button>
+
+  <nav class="barra-inferior mv-barra-abajo mv-vt-barra" aria-label="Secciones">
     <a href="#entrenar" data-vista="entrenar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7.5v9M17.5 7.5v9M4 9.5v5M20 9.5v5M6.5 12h11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg><span>Entrenar</span></a>
     <a href="#progreso" data-vista="progreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6h5v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Progreso</span></a>
     <a href="#cuerpo" data-vista="cuerpo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.4 11.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12.5a3 3 0 0 1 6 0M12 12.5l1.4-1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Cuerpo</span></a>
@@ -90,13 +99,13 @@
   </nav>
 
   <!-- Resumen al terminar -->
-  <dialog id="dialogo-resumen">
+  <dialog id="dialogo-resumen" class="mv-dialogo">
     <div class="dialogo-cuerpo" id="resumen-cuerpo"></div>
     <div class="dialogo-pie"><button type="button" class="boton primario" data-cerrar>Listo</button></div>
   </dialog>
 
   <!-- Calculadora de discos -->
-  <dialog id="dialogo-discos">
+  <dialog id="dialogo-discos" class="mv-dialogo">
     <div class="dialogo-cuerpo">
       <h2>Calculadora de discos</h2>
       <div class="fila-campos">
@@ -120,8 +129,8 @@
   </dialog>
 
   <!-- Rutina -->
-  <dialog id="dialogo-rutina" class="dialogo-ancho">
-    <div class="dialogo-cuerpo">
+  <dialog id="dialogo-rutina" class="dialogo-ancho mv-dialogo">
+    <div class="dialogo-cuerpo" data-mv-scroller>
       <h2>Rutina</h2>
       <div class="pildoras" id="rutina-dias"></div>
       <div id="rutina-dia"></div>
@@ -133,7 +142,7 @@
   </dialog>
 
   <!-- Ejercicio -->
-  <dialog id="dialogo-ejercicio">
+  <dialog id="dialogo-ejercicio" class="mv-dialogo">
     <form method="dialog" id="form-ejercicio">
       <div class="dialogo-cuerpo">
         <h2 id="titulo-ejercicio">Ejercicio</h2>
@@ -175,7 +184,7 @@
   </dialog>
 
   <!-- Día de la rutina -->
-  <dialog id="dialogo-dia">
+  <dialog id="dialogo-dia" class="mv-dialogo">
     <form method="dialog" id="form-dia">
       <div class="dialogo-cuerpo">
         <h2 id="titulo-dia">Día</h2>
@@ -192,8 +201,8 @@
   </dialog>
 
   <!-- Agregar ejercicio a la sesión -->
-  <dialog id="dialogo-agregar">
-    <div class="dialogo-cuerpo">
+  <dialog id="dialogo-agregar" class="mv-dialogo">
+    <div class="dialogo-cuerpo" data-mv-scroller>
       <h2>Agregar ejercicio</h2>
       <p class="info-sync">Elige uno de tu rutina para hacerlo hoy.</p>
       <div id="agregar-lista" class="agregar-lista"></div>
@@ -202,7 +211,7 @@
   </dialog>
 
   <!-- Medición -->
-  <dialog id="dialogo-medicion">
+  <dialog id="dialogo-medicion" class="mv-dialogo">
     <form method="dialog" id="form-medicion">
       <div class="dialogo-cuerpo">
         <h2 id="titulo-medicion">Nueva medición</h2>
@@ -220,7 +229,7 @@
   </dialog>
 
   <!-- Comida: agregar o editar lo que comiste -->
-  <dialog id="dialogo-comida">
+  <dialog id="dialogo-comida" class="mv-dialogo">
     <form method="dialog" id="form-comida">
       <div class="dialogo-cuerpo">
         <h2 id="titulo-comida">Agregar</h2>
@@ -251,7 +260,7 @@
   </dialog>
 
   <!-- Alimento -->
-  <dialog id="dialogo-alimento">
+  <dialog id="dialogo-alimento" class="mv-dialogo">
     <form method="dialog" id="form-alimento">
       <div class="dialogo-cuerpo">
         <h2 id="titulo-alimento">Alimento nuevo</h2>
@@ -283,7 +292,7 @@
   </dialog>
 
   <!-- Mis alimentos -->
-  <dialog id="dialogo-alimentos">
+  <dialog id="dialogo-alimentos" class="mv-dialogo">
     <div class="dialogo-cuerpo">
       <h2>Mis alimentos</h2>
       <div id="lista-mis-alimentos" class="lista-elegir"></div>
@@ -295,7 +304,7 @@
   </dialog>
 
   <!-- Metas de comida -->
-  <dialog id="dialogo-metas">
+  <dialog id="dialogo-metas" class="mv-dialogo">
     <form method="dialog" id="form-metas">
       <div class="dialogo-cuerpo">
         <h2>Metas diarias</h2>
@@ -314,13 +323,18 @@
   </dialog>
 
   <!-- Ajustes -->
-  <dialog id="dialogo-ajustes">
+  <dialog id="dialogo-ajustes" class="mv-dialogo">
     <div class="dialogo-cuerpo">
       <h2>Ajustes</h2>
 
       <div class="ajustes-seccion">
         <h3>Estilo</h3>
         <div class="estilos-opciones" id="opciones-estilo"></div>
+      </div>
+
+      <div class="ajustes-seccion" id="seccion-tono">
+        <h3>Tono <span class="sutil">(de Sobrio, en todas tus apps)</span></h3>
+        <div id="opciones-tono"></div>
       </div>
 
       <div class="ajustes-seccion">
@@ -331,6 +345,12 @@
           <button type="button" data-tema="oscuro">Oscuro</button>
           <button type="button" data-tema="negro">Negro</button>
         </div>
+      </div>
+
+      <div class="ajustes-seccion">
+        <h3>Movimiento <span class="sutil">(en este dispositivo)</span></h3>
+        <div id="opciones-movimiento"></div>
+        <p class="ap-ayuda">Suave deja solo fundidos. Apagado quita todo el movimiento en todas tus apps de este equipo.</p>
       </div>
 
       <div class="ajustes-seccion">
@@ -382,7 +402,7 @@
   </dialog>
 
   <!-- Conectar con GitHub -->
-  <dialog id="dialogo-conectar">
+  <dialog id="dialogo-conectar" class="mv-dialogo">
     <form method="dialog" id="form-conectar">
       <div class="dialogo-cuerpo">
         <h2>Conectar con GitHub</h2>
@@ -403,7 +423,7 @@
   </dialog>
 
   <!-- Contraseña de cifrado -->
-  <dialog id="dialogo-desbloquear">
+  <dialog id="dialogo-desbloquear" class="mv-dialogo">
     <form method="dialog" id="form-desbloquear">
       <div class="dialogo-cuerpo">
         <h2 id="titulo-contrasena">Escribe tu contraseña de cifrado</h2>
@@ -420,6 +440,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="js/app.js?v=0.4.3"></script>
+  <script type="module" src="js/app.js?v=0.5.0"></script>
 </body>
 </html>

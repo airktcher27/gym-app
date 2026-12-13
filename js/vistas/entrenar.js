@@ -175,7 +175,9 @@ function htmlResumen(sugeridoId) {
   const prot = comidasHoy.reduce((t, c) => t + (Number(c.proteina) || 0), 0);
   const pesos = d.cuerpo.filter((m) => m.peso > 0 && m.fecha).sort((x, y) => x.fecha.localeCompare(y.fecha));
   const peso = pesos[pesos.length - 1];
-  const barra = (pct, clase = "") => `<span class="barra-mini"><span class="relleno-mini ${clase}" style="width:${Math.min(1, Math.max(0, pct)) * 100}%"></span></span>`;
+  const barra = (pct, clase = "") => `<span class="barra-mini"><span class="relleno-mini mv-llena ${clase}" style="width:${Math.min(1, Math.max(0, pct)) * 100}%"></span></span>`;
+  // Cifra que cuenta desde 0 al llegar a ella (efecto 7). El valor final ya va escrito.
+  const cuenta = (n, texto, sufijo = "") => `<span data-mv-cuenta="${Math.round(n)}"${sufijo ? ` data-mv-sufijo="${sufijo}"` : ""}>${texto}</span>`;
   const mini = (etiqueta, cifra, detalle, extra = "") => `<div class="mini-dato"><span class="mini-etiqueta">${etiqueta}</span><span class="mini-cifra">${cifra}</span>${extra}<span class="mini-detalle">${detalle}</span></div>`;
 
   return `<div class="resumen-entreno">
@@ -185,12 +187,12 @@ function htmlResumen(sugeridoId) {
         <span class="destacada-titulo">${escapar(titulo)}</span>
         <span class="semana-puntos">${puntos}</span>
       </span>
-      <span class="destacada-cifra">${hechos}<small>de ${meta}</small></span>
+      <span class="destacada-cifra">${cuenta(hechos, hechos)}<small>de ${meta}</small></span>
     </div>
     <div class="mini-datos">
-      ${mini("Calorías hoy", enteroCO(kcal), a.metaKcal ? `de ${enteroCO(a.metaKcal)} kcal` : "kcal", a.metaKcal ? barra(kcal / a.metaKcal, kcal > a.metaKcal * 1.05 ? "mal" : "") : "")}
-      ${mini("Proteína hoy", `${enteroCO(prot)} g`, a.metaProteina ? `de ${enteroCO(a.metaProteina)} g` : "gramos", a.metaProteina ? barra(prot / a.metaProteina, prot >= a.metaProteina ? "bien" : "") : "")}
-      ${mini("Racha", racha, `semana${racha === 1 ? "" : "s"} seguidas`)}
+      ${mini("Calorías hoy", cuenta(kcal, enteroCO(kcal)), a.metaKcal ? `de ${enteroCO(a.metaKcal)} kcal` : "kcal", a.metaKcal ? barra(kcal / a.metaKcal, kcal > a.metaKcal * 1.05 ? "mal" : "") : "")}
+      ${mini("Proteína hoy", cuenta(prot, `${enteroCO(prot)} g`, " g"), a.metaProteina ? `de ${enteroCO(a.metaProteina)} g` : "gramos", a.metaProteina ? barra(prot / a.metaProteina, prot >= a.metaProteina ? "bien" : "") : "")}
+      ${mini("Racha", cuenta(racha, racha), `semana${racha === 1 ? "" : "s"} seguidas`)}
       ${mini("Peso", peso ? `${decimal(peso.peso, 1)} kg` : "—", peso ? escapar(fechaRelativa(peso.fecha)) : "sin registrar")}
     </div>
   </div>`;
@@ -216,7 +218,7 @@ function pintarInicio() {
     : "";
 
   const tarjetas = conUltima.map(({ dia, u }) => `
-    <button class="tarjeta-dia" data-acc="empezar" data-dia="${dia.id}" style="--color:${dia.color}">
+    <button class="tarjeta-dia mv-vivo" data-acc="empezar" data-dia="${dia.id}" style="--color:${dia.color}">
       <span class="tarjeta-dia-nombre">${escapar(dia.nombre)}${dia.id === masTiempo ? `<span class="etiqueta-ej">Hace más tiempo</span>` : ""}</span>
       <span class="tarjeta-dia-meta">${dia.ejercicios.length} ejercicios · ${totalSeries(dia)} series</span>
       <span class="tarjeta-dia-ultima">${u ? `Última: ${fechaRelativa(u.fecha)}` : "Nunca"}</span>
@@ -242,7 +244,7 @@ function pintarInicio() {
     ${htmlResumen(masTiempo)}
     <h2 class="titulo-seccion">¿Qué entrenas hoy?</h2>
     <div class="dias">${tarjetas}
-      <button class="tarjeta-dia libre" data-acc="empezar" data-dia="libre">
+      <button class="tarjeta-dia libre mv-vivo" data-acc="empezar" data-dia="libre">
         <span class="tarjeta-dia-nombre">Libre</span>
         <span class="tarjeta-dia-meta">Eliges los ejercicios de cualquier día</span>
         <span class="tarjeta-dia-ir">Empezar ›</span>
@@ -289,7 +291,7 @@ function pintarSesion(s) {
         <select class="campo-celda" data-campo="rir" aria-label="Repeticiones en reserva serie ${j + 1}">
           <option value="">—</option>${[0, 1, 2, 3, 4].map((v) => `<option value="${v}" ${x.rir === v ? "selected" : ""}>${v === 4 ? "4+" : v}</option>`).join("")}
         </select>
-        <button type="button" class="check" data-acc="check" aria-label="${x.hecha ? "Desmarcar" : "Marcar"} serie ${j + 1}" aria-pressed="${x.hecha}">✓</button>
+        <button type="button" class="check" data-acc="check" aria-label="${x.hecha ? "Desmarcar" : "Marcar"} serie ${j + 1}" aria-pressed="${x.hecha}"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
       </div>`;
     }).join("");
     return `<article class="ej-tarjeta ${completo ? "completo" : ""} ${e.superserie && i < s.ejercicios.length - 1 ? "con-super" : ""} ${anteriorSuper ? "de-super" : ""}" data-ej="${i}">
@@ -406,6 +408,8 @@ function marcar(s, i, j) {
     }
   }
   pintar();
+  // El check de la serie que acabas de marcar se dibuja (efecto 12); los demás quedan quietos.
+  $(`.ej-tarjeta[data-ej="${i}"] .serie[data-s="${j}"] .check path`, caja())?.classList.add("mv-trazo");
   // Lleva la siguiente serie a la vista, por encima del temporizador.
   if (destino) {
     const fila = $(`.ej-tarjeta[data-ej="${destino.k}"] .serie[data-s="${destino.j}"]`, caja());
@@ -457,7 +461,7 @@ function abrirAgregar(s) {
   $("#agregar-lista").innerHTML = estado.datos.dias.map((dia) => {
     const lista = dia.ejercicios.filter((e) => !ya.has(e.id));
     if (!lista.length) return "";
-    return `<h3 class="subtitulo"><span class="punto-dia" style="background:${dia.color}"></span>${escapar(dia.nombre)}</h3>
+    return `<h3 class="subtitulo mv-fijo"><span class="punto-dia" style="background:${dia.color}"></span>${escapar(dia.nombre)}</h3>
       ${lista.map((e) => `<button type="button" class="fila-agregar" data-agregar="${e.id}">${escapar(e.nombre)}<span>${e.series} × ${rango(e)}</span></button>`).join("")}`;
   }).join("") || `<p class="vacio">Ya están todos los ejercicios de tu rutina.</p>`;
   $("#dialogo-agregar").showModal();

@@ -3,7 +3,16 @@
 App web para entrenar con tu rutina, anotar cada serie en vivo y ver tu progreso, tu cuerpo y tu constancia.
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que *Finanzas* y *Semestre*.
 
-**Versión 0.4.4 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+**Versión 0.5.0 · Fase 1 (entrenamiento) y Fase 2 (comida)**
+
+**Novedades de la 0.5.0 · estilo Sobrio y movimiento**
+- Estilo nuevo **Sobrio** en Ajustes → *Estilo* (el de la base común de tus apps): fondo claro, tarjeta de la semana oscura y cifras en tarjetas de color suave. Su letra (Plus Jakarta Sans) viene dentro de la app, así funciona sin internet.
+- Con Sobrio aparece la fila **Tono** (12 colores). El tono y el estilo son los mismos en todas tus apps de este navegador.
+- Fila nueva **Movimiento**: *Según el sistema*, *Completo*, *Suave* (solo fundidos) o *Apagado* (nada se mueve), para todas tus apps de este equipo.
+- Efectos: las tarjetas entran escalonadas al abrir la app y al entrar o salir de un entrenamiento; las pestañas cambian deslizándose; los diálogos, avisos y mensajes entran y salen suaves; las cifras de la semana cuentan desde 0 y las barras se llenan; el check de cada serie se dibuja al marcarla; las filas de la rutina se deslizan al subir o bajar un ejercicio, y las de una comida al quitar un alimento; el estilo y el modo cambian en círculo desde el botón.
+- En el celular la barra de abajo se esconde al bajar y vuelve al subir (el temporizador baja con ella), y aparece un botón para volver arriba en las páginas largas.
+- En *Rutina* y en *Agregar ejercicio* el nombre del día queda fijo arriba mientras bajas.
+- Los archivos de la base común (`css/temas.css`, `css/fuentes-sobrio.css`, `css/movimiento.css`, `js/apariencia.js`, `js/movimiento.js`, `fuentes/`) vienen del repo `diseno-apps`: no se editan aquí.
 
 **Novedades de la 0.4.4**
 - Las **comidas guardadas** que incluyen una receta anotada desde Alacena ya no suman 0 kcal: la receta se guarda con sus calorías y proteína, y las que guardaste antes toman los valores de la última vez que la anotaste.

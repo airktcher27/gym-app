@@ -83,7 +83,7 @@ export function pintarProgreso() {
   const historial = [...h].reverse().map((en) => {
     const mejor = Math.max(0, ...en.series.map((s) => e1RM(s.peso, s.reps) || 0));
     const series = en.series.map((s) => `${s.peso ? `${decimal(s.peso, 2)}×` : ""}${s.reps}${s.rir !== null && s.rir !== undefined ? `<small> RIR ${s.rir === 4 ? "4+" : s.rir}</small>` : ""}`).join(" · ");
-    return `<button class="fila-historial" data-sesion="${en.sesionId}">
+    return `<button class="fila-historial mv-aparece" data-sesion="${en.sesionId}">
       <span class="fila-historial-fecha">${escapar(fechaCorta(en.fecha))}</span>
       <span class="fila-historial-series">${series}</span>
       ${mejor ? `<span class="fila-historial-1rm">${decimal(mejor, 1)}</span>` : ""}

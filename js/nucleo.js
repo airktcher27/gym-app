@@ -1,6 +1,6 @@
 // Núcleo compartido entre las pestañas: estado, guardado, utilidades y catálogos.
 
-export const VERSION = "0.4.4";
+export const VERSION = "0.5.0";
 export const ESQUEMA = 1;
 
 export const estado = { datos: null };
@@ -27,6 +27,24 @@ export function tomarAnterior() {
 }
 export function olvidarAnterior() {
   anterior = null;
+}
+
+// ---------- movimiento ----------
+// Lista viva (efecto 9): las filas se deslizan a su nuevo lugar cuando la lista cambia.
+// `cambio` repinta (y reemplaza) el contenedor `sel`; aquí se conserva el contenedor viejo
+// con las filas nuevas para que Movimiento.reordenar compare las posiciones por data-mv-id.
+export function reordenarVivo(sel, cambio) {
+  const vieja = document.querySelector(sel);
+  if (!window.Movimiento || !vieja) { cambio(); return; }
+  window.Movimiento.reordenar(vieja, () => {
+    cambio();
+    const nueva = document.querySelector(sel);
+    if (nueva && nueva !== vieja) {
+      vieja.className = nueva.className;
+      vieja.replaceChildren(...nueva.childNodes);
+      nueva.replaceWith(vieja);
+    }
+  });
 }
 
 // ---------- utilidades ----------

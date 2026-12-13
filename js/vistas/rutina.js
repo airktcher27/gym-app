@@ -1,5 +1,5 @@
 // Editor de la rutina: días, ejercicios, orden, series, rangos y descansos.
-import { $, estado, guardar, pintar, toast, escapar, nuevoId, numero, decimal, reloj, COLORES, CARGAS } from "../nucleo.js";
+import { $, estado, guardar, pintar, toast, escapar, nuevoId, numero, decimal, reloj, COLORES, CARGAS, reordenarVivo } from "../nucleo.js";
 import { ejercicioVacio } from "../rutina-inicial.js";
 
 let diaSel = null;
@@ -25,7 +25,7 @@ function pintarRutina() {
     return;
   }
   const filas = d.ejercicios.map((e, i) => `
-    <div class="fila-rutina ${e.superserie && i < d.ejercicios.length - 1 ? "con-super" : ""}" data-i="${i}">
+    <div class="fila-rutina ${e.superserie && i < d.ejercicios.length - 1 ? "con-super" : ""}" data-i="${i}" data-mv-id="${e.id}">
       <div class="orden">
         <button type="button" class="boton boton-icono fantasma" data-mover="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">↑</button>
         <button type="button" class="boton boton-icono fantasma" data-mover="1" ${i === d.ejercicios.length - 1 ? "disabled" : ""} aria-label="Bajar">↓</button>
@@ -36,7 +36,7 @@ function pintarRutina() {
       </button>
     </div>`).join("");
   $("#rutina-dia").innerHTML = `
-    <div class="rutina-dia-cabeza">
+    <div class="rutina-dia-cabeza mv-fijo">
       <h3><span class="punto-dia" style="background:${d.color}"></span>${escapar(d.nombre)}</h3>
       <span class="contador">${d.ejercicios.length} ejercicios · ${d.ejercicios.reduce((a, e) => a + (e.opcional ? 0 : e.series), 0)} series</span>
       <div class="espaciador"></div>
@@ -121,8 +121,10 @@ export function iniciarRutina() {
       if (j < 0 || j >= d.ejercicios.length) return;
       [d.ejercicios[i], d.ejercicios[j]] = [d.ejercicios[j], d.ejercicios[i]];
       guardar();
-      pintarRutina();
+      reordenarVivo("#rutina-dia .lista-rutina", pintarRutina);
       pintar();
+      // Que el foco siga en el botón que tocaste, ahora en la fila que se movió.
+      $(`#rutina-dia .fila-rutina[data-i="${j}"] [data-mover="${mover.dataset.mover}"]:not(:disabled)`)?.focus();
       return;
     }
     const ed = ev.target.closest("[data-editar-ej]");
